@@ -2,7 +2,7 @@
 
 CodePath WEB103 Final Project
 
-Designed and developed by: Ziqi W, Rashidun Rithy, Borys Solorzano, Harshika Agrawal
+Designed and developed by: Ziqi Wei, Rashidun Rithy, Borys Solorzano, Harshika Agrawal
 
 🔗 Link to deployed app:
 
