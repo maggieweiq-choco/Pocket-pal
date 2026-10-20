@@ -15,8 +15,15 @@ organize trips, discover destinations, and plan activities in one place.
 Users can create trips, add destinations, build an itinerary, and track
 their estimated travel expenses.
 
+TravelNest also uses AI to take the busywork out of planning. Users can paste
+the travel ideas they have saved from social media, notes, and group chats,
+and TravelNest turns them into an organized itinerary. Friends can share their
+preferences to get a plan that works for everyone, and travelers can quickly
+adjust their plans when something changes during the trip.
+
 The purpose of TravelNest is to make travel planning easier by keeping
-important trip details organized and easy to access.
+important trip details organized and easy to access, and to help solo
+travelers and groups turn scattered ideas into realistic plans.
 
 
 ### Inspiration
@@ -24,6 +31,14 @@ important trip details organized and easy to access.
 Our inspiration comes from an interest in traveling, exploring new places,
 and trying different foods. Planning a trip often involves keeping track
 of information across several websites, notes, and messages.
+We wanted to build one place where travelers can plan destinations,
+activities, and budgets together.
+
+We also noticed that most travel inspiration ends up scattered across saved
+posts and screenshots that never become a real plan, and that group trips
+often stall because everyone wants something different. We wanted to use AI
+to turn saved ideas into itineraries and help groups reach a plan everyone is
+happy with.
 
 
 ## Tech Stack
@@ -31,6 +46,8 @@ of information across several websites, notes, and messages.
 Frontend: React, Vite, React Router, HTML, and CSS
 
 Backend: Node.js, Express, and PostgreSQL
+
+AI: Claude API (called from the Express backend)
 
 ## Features
 
@@ -82,8 +99,36 @@ A confirmation modal appears before a user deletes a trip or activity to help pr
 
 [gif goes here]
 
+### AI Import: Saves to Trip
 
-### [ADDITIONAL FEATURES GO HERE - ADD ALL FEATURES HERE IN THE FORMAT ABOVE; you will check these off and add gifs as you complete them]
+Users can paste travel ideas they have collected from social media posts, notes, or group chats. AI extracts the places mentioned, removes duplicates, groups them by type and location, and adds them to the trip, where users can review and edit them.
+
+[gif goes here]
+
+### AI Itinerary Reality Check
+
+Users can run a reality check on their itinerary. AI reviews the plan and flags problems, such as days that are too packed, places that are far apart, or places that may be closed, and gives a feasibility score with suggestions.
+
+[gif goes here]
+
+### Group Trip Planner
+
+A trip organizer can invite friends with a shareable link. Each member enters their name and describes their preferences in plain language, and AI generates an itinerary that balances everyone's interests and explains the trade-offs it made.
+
+[gif goes here]
+
+### Plan B Replanner
+
+During a trip, users can choose a reason for changing plans, such as bad weather, a closed attraction, low energy, or going over budget. AI rearranges the rest of the day based on the remaining time, budget, and activities.
+
+[gif goes here]
+
+### Reset Database
+
+Users can reset the database to its default state with sample trips, destinations, and activities.
+
+[gif goes here]
+
 
 ## Installation Instructions
 
