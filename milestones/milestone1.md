@@ -21,12 +21,12 @@ This unit, be sure to complete all tasks listed below. To complete a task, place
 
 ### 1. What went well during this unit?
 
-Our group quickly agreed on a project idea that everyone was excited about. We worked well together to define TravelNest's main features, write the README, and draft user stories, and the discussion helped us create a clear picture of what the app should do.
+Our group worked well together to define PocketPal's main features, write the README, and draft user stories. We started with a travel planning idea, but after discussing it we switched to a Tamagotchi-style virtual pet app that everyone was more excited about. The discussion helped us create a clear picture of the game loop: pets spend energy to earn coins, and coins can be spent at the café and shop.
 
 ### 2. What were some challenges your group faced in this unit?
 
-One challenge was narrowing down our feature list to something achievable within the course timeline while still meeting the baseline requirements. We also had to coordinate schedules across four group members and decide how to divide the planning work fairly.
+One challenge was narrowing down our feature list to something achievable within the course timeline while still meeting the baseline requirements. A game has many possible features, so we had to decide which ones were essential. We also had to research which external APIs (weather, Spotify, avatars, and pet sprites) are free and realistic to use, and coordinate schedules across four group members.
 
 ### 3. What additional support will you need in upcoming units as you continue to work on your final project?
 
-We would like additional support with designing our database schema, especially setting up the many-to-many relationship between trips and destinations, and with connecting our React frontend to the Express backend. Guidance on deploying a full-stack app with PostgreSQL would also be helpful.
+We would like additional support with designing our database schema, especially the many-to-many relationship between pets and items through an inventory join table, and with keeping coin and stat updates consistent when several values change at once. We would also like guidance on Spotify OAuth, connecting our React frontend to the Express backend, and deploying a full-stack app with PostgreSQL.
