@@ -25,7 +25,7 @@ Our group worked well together to define PocketPal's main features, write the RE
 
 ### 2. What were some challenges your group faced in this unit?
 
-One challenge was narrowing down our feature list to something achievable within the course timeline while still meeting the baseline requirements. A game has many possible features, so we had to decide which ones were essential. We also had to research which external APIs (weather, Spotify, avatars, and pet sprites) are free and realistic to use, and coordinate schedules across four group members.
+One challenge was narrowing down our feature list to something achievable within the course timeline while still meeting the baseline requirements. A game has many possible features, so we had to decide which ones were essential. We also had to research which external APIs (weather, Spotify, avatars, and pet sprites) are free and realistic to use, and coordinate schedules across three group members.
 
 ### 3. What additional support will you need in upcoming units as you continue to work on your final project?
 

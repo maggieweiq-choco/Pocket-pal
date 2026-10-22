@@ -34,3 +34,9 @@ Reference the Writing User Stories final project guide in the course portal for 
 22. As a collector, I want to see how many of each item I own, so that I can manage my inventory.
 23. As a visitor, I want to browse a list of other pets, so that I can see what other players' pets look like.
 24. As a visitor, I want to filter and sort pets by species or level, so that I can find the pets I am interested in.
+25. As a visitor, I want to cheer for another player's pet, so that I can show I like it.
+26. As a visitor, I want to sort the gallery by most cheers, so that I can find the most popular pets.
+27. As a pet owner, I want to create my own café menu items, so that I can add new food and drinks to the game.
+28. As a pet owner, I want to edit or delete the café items I created, so that I can fix mistakes.
+29. As a pet owner, I want to see an error when my custom item has an invalid price or effect, so that I know how to fix it.
+30. As a pet owner, I want to gift an item from my inventory to another pet, so that I can share with friends.

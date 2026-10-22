@@ -2,7 +2,7 @@
 
 CodePath WEB103 Final Project
 
-Designed and developed by: Ziqi Wei, Rashidun Rithy, Borys Solorzano
+Designed and developed by: Ziqi Wei, Borys Solorzano, Rashidun Rithy
 
 🔗 Link to deployed app:
 
@@ -122,6 +122,24 @@ Every action the pet takes, such as working, eating, buying, or leveling up, is 
 
 [gif goes here]
 
+### Create Your Own Café Menu Items
+
+Users can design their own café recipes, such as "Matcha Cake: +20 energy for 30 coins". New items are added to the shared café menu so every pet can buy them. Users can edit or delete the items they created.
+
+[gif goes here]
+
+### Gift Items to Other Pets
+
+Users can send an item from their inventory to another pet by choosing the pet from a list. The item moves to the other pet's inventory, and both pets' journals record the gift.
+
+[gif goes here]
+
+### Cheer for Other Pets
+
+In the Pet Gallery, users can browse other players' pets and click Cheer to give a pet a like. The cheer count updates right away without leaving the page, and the gallery can be sorted by most cheers.
+
+[gif goes here]
+
 ### Release Pet Confirmation Modal
 
 A confirmation modal appears before a user releases a pet or sells an item, to help prevent accidental deletion.
@@ -130,7 +148,7 @@ A confirmation modal appears before a user releases a pet or sells an item, to h
 
 ### Input Validation
 
-The app validates data before saving it. For example, a pet name must be 1–20 characters, a pet cannot buy an item it cannot afford, and a pet cannot start an activity without enough energy.
+The app validates data before saving it. For example, a pet name must be 1–20 characters, a pet cannot buy an item it cannot afford, a pet cannot start an activity without enough energy, and a custom café item must have a price between 5 and 200 coins.
 
 [gif goes here]
 
