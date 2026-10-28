@@ -161,18 +161,40 @@ Users can reset the database to its default state with sample pets, shop items, 
 
 ## Installation Instructions
 
-PocketPal is currently in the planning stage. Exact commands and
-environment variables will be added once the project setup is complete.
+You need Node.js 20+ and a PostgreSQL database (local or on Render).
 
-The planned installation process is:
+1. Clone the repository and install everything:
 
-1. Clone the project repository.
-2. Install frontend dependencies in the `client` folder.
-3. Install backend dependencies in the `server` folder.
-4. Create a PostgreSQL database.
-5. Create a Spotify developer app and add its client ID and secret to the environment variables.
-6. Configure environment variables using the provided `.env.example` file.
-7. Run the database setup and seed commands.
-8. Start the Express backend.
-9. Start the React frontend.
-10. Open the local URL displayed in the frontend terminal.
+   ```bash
+   git clone https://github.com/maggieweiq-choco/Capstone-Project_Web103.git
+   cd Capstone-Project_Web103
+   npm run install:all
+   ```
+
+2. Copy `server/.env.example` to `server/.env` and fill in either `DATABASE_URL`
+   or the `PG*` variables for your database.
+3. Create the tables and sample data:
+
+   ```bash
+   npm run reset
+   ```
+
+4. Start the backend (port 3001) and the frontend together:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open the local URL Vite prints (usually http://localhost:5173).
+
+### Deploying on Render
+
+Create a PostgreSQL database and a Web Service on Render, then set the Web Service to:
+
+- **Build command:** `npm run build`
+- **Start command:** `npm start`
+- **Environment variable:** `DATABASE_URL` = the database's internal connection string
+
+Express serves the built React app, so the whole site is one service. Run
+`npm run reset` once from the Render shell (or click **Reset Data** in the app)
+to load the sample data.
