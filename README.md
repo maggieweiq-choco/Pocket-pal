@@ -56,55 +56,55 @@ External APIs:
 
 ## Features
 
-### Adopt and Manage a Pet
+### ✅ Adopt and Manage a Pet
 
 Users can adopt a pet by choosing a species and giving it a name and personality. They can view their pet, rename it or change its personality, and release (delete) it.
 
 [gif goes here]
 
-### Pet Status Dashboard
+### ✅ Pet Status Dashboard
 
 Each pet has a page with its own URL that shows its hunger, energy, happiness, level, coins, and current outfit. Stats slowly change over time, and the pet's mood and animation change based on how well it is being cared for.
 
 [gif goes here]
 
-### Starter Kit for New Pets
+### ✅ Starter Kit for New Pets
 
 When a user adopts a new pet, the app automatically gives it a starter kit: 100 coins, a basic outfit, a few snacks, and a small farm plot.
 
 [gif goes here]
 
-### Go Out: Farm, Fish, and Work
+### ✅ Go Out: Farm, Fish, and Work
 
 Users can send their pet out to do activities, such as farming, fishing, or working a part-time job. Each activity costs energy and rewards coins, crops, or experience. A pet cannot go out if it does not have enough energy.
 
 [gif goes here]
 
-### Real Weather World
+### ✅ Real Weather World
 
 The app uses the Open-Meteo API to get the user's real local weather. Weather changes the world: rain makes crops grow faster, sunny days give a fishing bonus, and storms keep the pet at home.
 
 [gif goes here]
 
-### Café
+### ✅ Café
 
 Users can take their pet to the café and spend coins on drinks and snacks that restore energy, hunger, or happiness. The pet's stats and coin balance update immediately on the same page.
 
 [gif goes here]
 
-### Shop and Wardrobe
+### ✅ Shop and Wardrobe
 
 Users can browse the shop and buy outfits and accessories with their coins. Items the pet cannot afford are disabled. Bought items go into the wardrobe, where users can equip or unequip them to change their pet's look.
 
 [gif goes here]
 
-### Inventory
+### ✅ Inventory
 
 Users can see everything their pet owns, including food, crops, and outfits, with the quantity of each item. Users can use or sell items from the inventory.
 
 [gif goes here]
 
-### Filter and Sort the Shop
+### ✅ Filter and Sort the Shop
 
 Users can filter shop items by category, such as food, drinks, hats, or clothes, and sort them by price or name.
 
@@ -116,43 +116,43 @@ Users can connect their Spotify account to play a playlist that matches their pe
 
 [gif goes here]
 
-### Activity Journal
+### ✅ Activity Journal
 
 Every action the pet takes, such as working, eating, buying, or leveling up, is saved to a journal so users can look back at their pet's day and see how coins were earned and spent.
 
 [gif goes here]
 
-### Create Your Own Café Menu Items
+### ✅ Create Your Own Café Menu Items
 
 Users can design their own café recipes, such as "Matcha Cake: +20 energy for 30 coins". New items are added to the shared café menu so every pet can buy them. Users can edit or delete the items they created.
 
 [gif goes here]
 
-### Gift Items to Other Pets
+### ✅ Gift Items to Other Pets
 
 Users can send an item from their inventory to another pet by choosing the pet from a list. The item moves to the other pet's inventory, and both pets' journals record the gift.
 
 [gif goes here]
 
-### Cheer for Other Pets
+### ✅ Cheer for Other Pets
 
 In the Pet Gallery, users can browse other players' pets and click Cheer to give a pet a like. The cheer count updates right away without leaving the page, and the gallery can be sorted by most cheers.
 
 [gif goes here]
 
-### Release Pet Confirmation Modal
+### ✅ Release Pet Confirmation Modal
 
 A confirmation modal appears before a user releases a pet or sells an item, to help prevent accidental deletion.
 
 [gif goes here]
 
-### Input Validation
+### ✅ Input Validation
 
 The app validates data before saving it. For example, a pet name must be 1–20 characters, a pet cannot buy an item it cannot afford, a pet cannot start an activity without enough energy, and a custom café item must have a price between 5 and 200 coins.
 
 [gif goes here]
 
-### Reset Database
+### ✅ Reset Database
 
 Users can reset the database to its default state with sample pets, shop items, and activities.
 
