@@ -4,7 +4,6 @@ import { useApp } from '../AppContext'
 import { MOODS } from '../constants'
 
 const SORTS = [
-  ['cheers', 'Most cheers'],
   ['level', 'Highest level'],
   ['name', 'Name (A–Z)'],
   ['newest', 'Newest']
@@ -15,7 +14,7 @@ export default function Gallery() {
   const [pets, setPets] = useState([])
   const [speciesList, setSpeciesList] = useState([])
   const [species, setSpecies] = useState('')
-  const [sort, setSort] = useState('cheers')
+  const [sort, setSort] = useState('level')
 
   useEffect(() => {
     api.get('/pets/options').then((o) => setSpeciesList(o.species.map((s) => s.name))).catch(() => {})
@@ -26,15 +25,6 @@ export default function Gallery() {
     if (species) params.set('species', species)
     api.get(`/pets?${params}`).then(setPets).catch((err) => notify(err.message, 'error'))
   }, [species, sort, notify])
-
-  async function cheer(target) {
-    try {
-      const { cheers } = await api.post(`/pets/${target.id}/cheer`)
-      setPets((current) => current.map((p) => (p.id === target.id ? { ...p, cheers } : p)))
-    } catch (err) {
-      notify(err.message, 'error')
-    }
-  }
 
   return (
     <>
@@ -60,9 +50,7 @@ export default function Gallery() {
                 <img src={p.avatar_url} alt="" />
                 <span className="small">{p.username}{p.city && ` · ${p.city}`}</span>
               </div>
-              <button className="btn btn-primary" disabled={p.id === petId} onClick={() => cheer(p)}>
-                {p.id === petId ? `💖 ${p.cheers} (your pet)` : `💖 Cheer · ${p.cheers}`}
-              </button>
+              {p.id === petId && <span className="your-pet-tag">Your pet</span>}
             </article>
           ))}
         </div>

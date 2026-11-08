@@ -26,7 +26,7 @@ export default function PetLayout() {
     return (
       <section className="empty-state">
         <h1>That&rsquo;s not your pet</h1>
-        <p className="muted">You can cheer for other pets in the gallery.</p>
+        <p className="muted">You can see everyone's pets in the gallery.</p>
         <Link className="btn btn-primary" to={user.pet_id ? `/pets/${user.pet_id}` : '/adopt'}>
           {user.pet_id ? 'Go to my pet' : 'Adopt a pet'}
         </Link>

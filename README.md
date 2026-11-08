@@ -58,55 +58,47 @@ External APIs:
 
 ### ✅ Adopt and Manage a Pet
 
-Users can adopt a pet by choosing a species and giving it a name and personality. They can view their pet, rename it or change its personality, and release (delete) it.
+Users adopt a pet by choosing a species and giving it a name and personality.
+
+- **Starter kit:** every new pet automatically gets 100 coins, a Basic Tee, and a few snacks.
+- Users can rename their pet or change its personality.
+- Users can release (delete) their pet. A confirmation modal appears first to prevent accidents.
 
 [gif goes here]
 
-### ✅ Pet Status Dashboard
+### ✅ Your Pet's House
 
-Each pet has a page with its own URL that shows its hunger, energy, happiness, level, coins, and current outfit. Stats slowly change over time, and the pet's mood and animation change based on how well it is being cared for.
+The pet lives in a pixel-art house with three rooms: a living room & kitchen, a bedroom, and a bathroom. A game-style HUD shows the pet's hunger, energy, happiness, and **hygiene**, plus its level, coins, and mood.
 
-[gif goes here]
-
-### ✅ Starter Kit for New Pets
-
-When a user adopts a new pet, the app automatically gives it a starter kit: 100 coins, a basic outfit, a few snacks, and a small farm plot.
+- Clicking furniture walks the pet over and changes its stats: the fridge and stove fill hunger, the TV and sofa fill happiness, the bed restores energy, and the sink, toilet, and shower fill hygiene.
+- Stats slowly drop over time, even while the user is away, so users come back to care for their pet.
+- The front door leads to Go Out, and the closet opens the Wardrobe.
 
 [gif goes here]
 
-### ✅ Go Out: Farm, Fish, and Work
+### ✅ Go Out with Real Weather
 
-Users can send their pet out to do activities, such as farming, fishing, or working a part-time job. Each activity costs energy and rewards coins, crops, or experience. A pet cannot go out if it does not have enough energy.
+Users send their pet out to farm, fish, or work a part-time job. Each activity costs energy and rewards coins, crops, or experience. A pet cannot go out without enough energy.
 
-[gif goes here]
-
-### ✅ Real Weather World
-
-The app uses the Open-Meteo API to get the user's real local weather. Weather changes the world: rain makes crops grow faster, sunny days give a fishing bonus, and storms keep the pet at home.
+- The app uses the Open-Meteo API to get the user's real local weather.
+- Weather changes the world: rain makes crops grow faster, sunny days give a fishing bonus, and storms keep the pet at home.
 
 [gif goes here]
 
-### ✅ Café
+### ✅ Café and Custom Menu Items
 
-Users can take their pet to the café and spend coins on drinks and snacks that restore energy, hunger, or happiness. The pet's stats and coin balance update immediately on the same page.
+Users spend coins at the café on drinks and snacks that restore energy, hunger, or happiness. Stats and coins update right away on the same page.
+
+- Users can create their own menu items, such as "Matcha Cake: +20 energy for 30 coins", and edit or delete the items they created.
 
 [gif goes here]
 
 ### ✅ Shop and Wardrobe
 
-Users can browse the shop and buy outfits and accessories with their coins. Items the pet cannot afford are disabled. Bought items go into the wardrobe, where users can equip or unequip them to change their pet's look.
+Users buy outfits and accessories with their coins. Items the pet cannot afford are disabled.
 
-[gif goes here]
-
-### ✅ Inventory
-
-Users can see everything their pet owns, including food, crops, and outfits, with the quantity of each item. Users can use or sell items from the inventory.
-
-[gif goes here]
-
-### ✅ Filter and Sort the Shop
-
-Users can filter shop items by category, such as food, drinks, hats, or clothes, and sort them by price or name.
+- Users can filter shop items by category and sort them by price or name.
+- The wardrobe shows everything the pet owns with quantities. Users can equip or unequip outfits, use food, and sell items (with a confirmation modal).
 
 [gif goes here]
 
@@ -122,27 +114,9 @@ Every action the pet takes, such as working, eating, buying, or leveling up, is 
 
 [gif goes here]
 
-### ✅ Create Your Own Café Menu Items
+### ✅ Log in with GitHub
 
-Users can design their own café recipes, such as "Matcha Cake: +20 energy for 30 coins". New items are added to the shared café menu so every pet can buy them. Users can edit or delete the items they created.
-
-[gif goes here]
-
-### ✅ Gift Items to Other Pets
-
-Users can send an item from their inventory to another pet by choosing the pet from a list. The item moves to the other pet's inventory, and both pets' journals record the gift.
-
-[gif goes here]
-
-### ✅ Cheer for Other Pets
-
-In the Pet Gallery, users can browse other players' pets and click Cheer to give a pet a like. The cheer count updates right away without leaving the page, and the gallery can be sorted by most cheers.
-
-[gif goes here]
-
-### ✅ Release Pet Confirmation Modal
-
-A confirmation modal appears before a user releases a pet or sells an item, to help prevent accidental deletion.
+Users log in with their GitHub account (OAuth with Passport). Logged-out visitors see a landing page, and logged-in users see their GitHub avatar and username in the navbar with a Logout button. Each account adopts one pet, and only the owner can take care of it. Anyone can browse the Pet Gallery and filter or sort it.
 
 [gif goes here]
 
@@ -155,18 +129,6 @@ The app validates data before saving it. For example, a pet name must be 1–20 
 ### ✅ Reset Database
 
 Users can reset the database to its default state with sample pets, shop items, and activities.
-
-[gif goes here]
-
-### ✅ Care for Your Pet Around the House
-
-The pet lives in a pixel-art house with three rooms: a living room & kitchen, a bedroom, and a bathroom. Clicking a piece of furniture walks the pet over and changes its stats: the fridge and stove fill hunger, the TV and sofa fill happiness, the bed restores energy, and the sink, toilet, and shower fill the new **hygiene** stat. The front door leads to Go Out and the closet opens the Wardrobe. Every stat slowly drops over time, so users come back to care for their pet again.
-
-[gif goes here]
-
-### ✅ Log in with GitHub
-
-Users log in with their GitHub account (OAuth with Passport). Logged-out visitors see a landing page, and logged-in users see their GitHub avatar and username in the navbar with a Logout button. Each account adopts one pet, and only the owner can take care of it, spend its coins, or release it. Anyone can still browse the Pet Gallery.
 
 [gif goes here]
 

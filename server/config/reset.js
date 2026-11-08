@@ -34,7 +34,6 @@ const schema = `
     coins INTEGER NOT NULL DEFAULT 0 CHECK (coins >= 0),
     level INTEGER NOT NULL DEFAULT 1,
     xp INTEGER NOT NULL DEFAULT 0,
-    cheers INTEGER NOT NULL DEFAULT 0,
     last_cared_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
@@ -90,7 +89,7 @@ const schema = `
     pet_id INTEGER NOT NULL REFERENCES pets(id) ON DELETE CASCADE,
     activity_id INTEGER REFERENCES activities(id) ON DELETE SET NULL,
     item_id INTEGER REFERENCES items(id) ON DELETE SET NULL,
-    action_type TEXT NOT NULL CHECK (action_type IN ('adopt', 'activity', 'buy', 'use', 'sell', 'equip', 'gift_sent', 'gift_received', 'level_up', 'music', 'home')),
+    action_type TEXT NOT NULL CHECK (action_type IN ('adopt', 'activity', 'buy', 'use', 'sell', 'equip', 'level_up', 'music', 'home')),
     description TEXT NOT NULL,
     coins_change INTEGER NOT NULL DEFAULT 0,
     energy_change INTEGER NOT NULL DEFAULT 0,
@@ -154,10 +153,10 @@ export async function resetDatabase() {
         [user.username, user.city, user.latitude, user.longitude]
       )
       const { rows: [{ id: petId }] } = await client.query(
-        `INSERT INTO pets (user_id, name, species, sprite_id, personality, hunger, energy, happiness, coins, level, xp, cheers)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+        `INSERT INTO pets (user_id, name, species, sprite_id, personality, hunger, energy, happiness, coins, level, xp)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
         [userId, pet.name, pet.species, pet.sprite_id, pet.personality, pet.hunger, pet.energy,
-          pet.happiness, pet.coins, pet.level, pet.xp, pet.cheers]
+          pet.happiness, pet.coins, pet.level, pet.xp]
       )
       await client.query(
         'INSERT INTO rooms (pet_id, wall_color, wallpaper, floor) VALUES ($1, $2, $3, $4)',

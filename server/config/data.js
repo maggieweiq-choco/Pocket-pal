@@ -91,25 +91,25 @@ export const samplePets = [
   {
     user: { username: 'maggie', city: 'New York', latitude: 40.7128, longitude: -74.006 },
     room: { wall_color: '#ffd6c9', wallpaper: 'stars', floor: 'wood' },
-    pet: { name: 'Mochi', species: 'Pikachu', sprite_id: 25, personality: 'Cheerful', hunger: 70, energy: 45, happiness: 85, coins: 120, level: 3, xp: 30, cheers: 12 },
+    pet: { name: 'Mochi', species: 'Pikachu', sprite_id: 25, personality: 'Cheerful', hunger: 70, energy: 45, happiness: 85, coins: 120, level: 3, xp: 30 },
     items: [['Straw Hat', 1, true], ['Overalls', 1, true], ['Rain Boots', 1], ['Scarf', 2], ['Cookie', 2], ['Carrot', 5]]
   },
   {
     user: { username: 'borys', city: 'Seattle', latitude: 47.6062, longitude: -122.3321 },
     room: { wall_color: '#cfe3f7', wallpaper: 'stripes', floor: 'carpet' },
-    pet: { name: 'Biscuit', species: 'Eevee', sprite_id: 133, personality: 'Sleepy', hunger: 55, energy: 20, happiness: 60, coins: 80, level: 2, xp: 60, cheers: 7 },
+    pet: { name: 'Biscuit', species: 'Eevee', sprite_id: 133, personality: 'Sleepy', hunger: 55, energy: 20, happiness: 60, coins: 80, level: 2, xp: 60 },
     items: [['Cozy Sweater', 1, true], ['Onigiri', 1], ['Fish', 3]]
   },
   {
     user: { username: 'rashidun', city: 'Los Angeles', latitude: 34.0522, longitude: -118.2437 },
     room: { wall_color: '#f9d8ee', wallpaper: 'dots', floor: 'tile' },
-    pet: { name: 'Pudding', species: 'Jigglypuff', sprite_id: 39, personality: 'Curious', hunger: 90, energy: 80, happiness: 95, coins: 240, level: 5, xp: 10, cheers: 21 },
+    pet: { name: 'Pudding', species: 'Jigglypuff', sprite_id: 39, personality: 'Curious', hunger: 90, energy: 80, happiness: 95, coins: 240, level: 5, xp: 10 },
     items: [['Star Sunglasses', 1, true], ['Bunny Ears', 1, true], ['Pancakes', 1]]
   },
   {
     user: { username: 'sprout_fan', city: 'Chicago', latitude: 41.8781, longitude: -87.6298 },
     room: { wall_color: '#d8efd3', wallpaper: 'plaid', floor: 'wood' },
-    pet: { name: 'Sprout', species: 'Bulbasaur', sprite_id: 1, personality: 'Shy', hunger: 40, energy: 65, happiness: 50, coins: 35, level: 1, xp: 80, cheers: 3 },
+    pet: { name: 'Sprout', species: 'Bulbasaur', sprite_id: 1, personality: 'Shy', hunger: 40, energy: 65, happiness: 50, coins: 35, level: 1, xp: 80 },
     items: [['Basic Tee', 1, true], ['Carrot', 2]]
   }
 ]

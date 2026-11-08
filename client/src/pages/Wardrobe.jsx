@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { useApp } from '../AppContext'
 import { OUTFIT_CATEGORIES, effectChips, itemEmoji } from '../constants'
-import Modal, { ConfirmModal } from '../components/Modal'
+import { ConfirmModal } from '../components/Modal'
 import PetSprite from '../components/PetSprite'
 
 const TABS = [
@@ -16,9 +16,6 @@ export default function Wardrobe() {
   const [inventory, setInventory] = useState([])
   const [tab, setTab] = useState('outfits')
   const [selling, setSelling] = useState(null)
-  const [gifting, setGifting] = useState(null)
-  const [otherPets, setOtherPets] = useState([])
-  const [giftTo, setGiftTo] = useState('')
   const [busy, setBusy] = useState(false)
 
   const loadInventory = useCallback(
@@ -53,18 +50,6 @@ export default function Wardrobe() {
 
   async function confirmSell() {
     if (await act(() => api.post(`/pets/${pet.id}/items/${selling.id}/sell`))) setSelling(null)
-  }
-
-  async function openGift(item) {
-    setGifting(item)
-    setGiftTo('')
-    const pets = await api.get('/pets?sort=name').catch(() => [])
-    setOtherPets(pets.filter((p) => p.id !== pet.id))
-  }
-
-  async function confirmGift() {
-    const sent = await act(() => api.post(`/pets/${pet.id}/gift`, { item_id: gifting.id, to_pet_id: Number(giftTo) }))
-    if (sent) setGifting(null)
   }
 
   const [, , matchesTab] = TABS.find(([key]) => key === tab)
@@ -117,7 +102,6 @@ export default function Wardrobe() {
                         <button className="btn btn-small btn-primary" disabled={busy} onClick={() => eatItem(item)}>Use</button>
                       )}
                       <button className="btn btn-small" disabled={busy} onClick={() => setSelling(item)}>Sell</button>
-                      <button className="btn btn-small" disabled={busy} onClick={() => openGift(item)}>Gift</button>
                       </div>
                     </td>
                   </tr>
@@ -139,28 +123,6 @@ export default function Wardrobe() {
           onConfirm={confirmSell}
           onClose={() => setSelling(null)}
         />
-      )}
-      {gifting && (
-        <Modal
-          title={`Gift ${gifting.name}`}
-          onClose={() => setGifting(null)}
-          actions={
-            <>
-              <button className="btn" onClick={() => setGifting(null)}>Cancel</button>
-              <button className="btn btn-primary" disabled={!giftTo || busy} onClick={confirmGift}>Send gift</button>
-            </>
-          }
-        >
-          <label>
-            Choose a pet
-            <select value={giftTo} onChange={(e) => setGiftTo(e.target.value)}>
-              <option value="">Select a pet…</option>
-              {otherPets.map((p) => (
-                <option key={p.id} value={p.id}>{p.name} the {p.species} ({p.username})</option>
-              ))}
-            </select>
-          </label>
-        </Modal>
       )}
     </>
   )

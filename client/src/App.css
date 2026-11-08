@@ -535,3 +535,4 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
 .nav-avatar { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); }
 .nav-username { font-weight: 700; }
 @media (max-width: 860px) { .nav-username { display: none; } }
+.your-pet-tag { display: inline-block; margin-top: 0.5rem; padding: 0.2rem 0.7rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; background: #fff0ec; color: var(--primary); }

@@ -8,7 +8,6 @@ import {
 } from '../utils/pets.js'
 
 const GALLERY_SORTS = {
-  cheers: 'p.cheers DESC, p.id',
   level: 'p.level DESC, p.xp DESC, p.id',
   name: 'p.name, p.id',
   newest: 'p.created_at DESC, p.id DESC'
@@ -45,9 +44,9 @@ async function ownerWeather(db, petId) {
   return { city: owner.city, ...(await getWeather(owner.latitude, owner.longitude)) }
 }
 
-// GET /api/pets?species=Eevee&sort=cheers
+// GET /api/pets?species=Eevee&sort=level
 export async function listPets(req, res) {
-  const sort = GALLERY_SORTS[req.query.sort] ?? GALLERY_SORTS.cheers
+  const sort = GALLERY_SORTS[req.query.sort] ?? GALLERY_SORTS.level
   const params = []
   let where = ''
   if (req.query.species) {
@@ -55,7 +54,7 @@ export async function listPets(req, res) {
     where = 'WHERE p.species = $1'
   }
   const { rows } = await pool.query(
-    `SELECT p.id, p.name, p.species, p.sprite_id, p.personality, p.level, p.cheers,
+    `SELECT p.id, p.name, p.species, p.sprite_id, p.personality, p.level,
        p.hunger, p.energy, p.happiness, p.hygiene, u.username, u.avatar_seed, u.avatar_url AS github_avatar, u.city
      FROM pets p JOIN users u ON u.id = p.user_id
      ${where}
@@ -203,16 +202,6 @@ export async function updateRoom(req, res) {
     [id, wallColor, req.body.wallpaper, req.body.floor]
   )
   res.json(room)
-}
-
-// POST /api/pets/:id/cheer
-export async function cheerPet(req, res) {
-  const { rows: [pet] } = await pool.query(
-    'UPDATE pets SET cheers = cheers + 1 WHERE id = $1 RETURNING id, cheers',
-    [parseId(req.params.id)]
-  )
-  if (!pet) throw new HttpError(404, 'Pet not found')
-  res.json(pet)
 }
 
 // GET /api/pets/:id/inventory
@@ -459,35 +448,6 @@ export async function unequipAll(req, res) {
   const id = parseId(req.params.id)
   await pool.query('UPDATE pet_items SET is_equipped = false WHERE pet_id = $1', [id])
   res.json({ pet: await getPetView(pool, id) })
-}
-
-// POST /api/pets/:id/gift { item_id, to_pet_id }
-export async function giftItem(req, res) {
-  const id = parseId(req.params.id)
-  const itemId = parseId(req.body.item_id)
-  const toPetId = parseId(req.body.to_pet_id)
-  if (id === toPetId) throw new HttpError(400, "You can't gift an item to yourself")
-
-  const result = await withTransaction(async (client) => {
-    // Lock both pets in id order so two gifts in opposite directions can't deadlock
-    const [first, second] = id < toPetId ? [id, toPetId] : [toPetId, id]
-    const locked = { [first]: await lockPet(client, first), [second]: await lockPet(client, second) }
-    const sender = locked[id]
-    const recipient = locked[toPetId]
-
-    const item = await removeItem(client, id, itemId)
-    await addItem(client, toPetId, itemId)
-    await logJournal(client, {
-      pet_id: id, item_id: itemId, action_type: 'gift_sent',
-      description: `Gave ${item.name} to ${recipient.name}`
-    })
-    await logJournal(client, {
-      pet_id: toPetId, item_id: itemId, action_type: 'gift_received',
-      description: `Received ${item.name} from ${sender.name}`
-    })
-    return { pet: await getPetView(client, id), message: `Sent ${item.name} to ${recipient.name}! 🎁` }
-  })
-  res.json(result)
 }
 
 // POST /api/pets/:id/music — listening together gives +5 happiness, once every 30 minutes

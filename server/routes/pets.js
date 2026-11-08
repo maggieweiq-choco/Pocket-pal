@@ -18,11 +18,9 @@ router.patch('/:id/room', requireOwner, pets.updateRoom)
 router.get('/:id/inventory', pets.getInventory)
 router.get('/:id/journal', pets.getJournal)
 
-// Anyone logged in can cheer for any pet; everything else is owner-only
-router.post('/:id/cheer', requireLogin, pets.cheerPet)
+// Only the owner can take care of a pet
 router.post('/:id/actions/:slug', requireOwner, pets.doActivity)
 router.post('/:id/buy', requireOwner, pets.buyItem)
-router.post('/:id/gift', requireOwner, pets.giftItem)
 router.post('/:id/music', requireOwner, pets.listenTogether)
 router.post('/:id/home/:spot', requireOwner, pets.useHomeSpot)
 router.post('/:id/unequip-all', requireOwner, pets.unequipAll)
