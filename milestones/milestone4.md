@@ -19,7 +19,7 @@ We turned the pet's home into the center of the game. Following Borys's Pocket P
 
 ### 2. What were some challenges your group faced in this unit?
 
-Our first room design felt abstract: the furniture was only decoration, there were two different versions of the room (a classic room and a Phaser "game room"), and the clothes floated next to the pet instead of on it. We went through a few versions before landing on one consistent pixel-art style. We also had to decide between Borys's Godot plan and our React + Express + Postgres stack. Since the course requires the full stack, we kept React and reused his room and stat design instead. Other challenges were rebuilding our GitHub Milestones and issues, which we could not find in the repo, database changes that required a reset, and a local port conflict that broke the GitHub login redirect.
+Our first room design felt abstract: the furniture was only decoration, there were two different versions of the room (a classic room and a Phaser "game room"), and the clothes floated next to the pet instead of on it. We went through a few versions before landing on one consistent pixel-art style. We also had to decide between Borys's Godot plan and our React + Express + Postgres stack. Since the course requires the full stack, we kept React and reused his room and stat design instead. Other challenges were setting up our GitHub Milestones and issues for the first time, database changes that required a reset, and a local port conflict that broke the GitHub login redirect.
 
 ### Did you finish all of your tasks in your sprint plan for this week? If you did not finish all of the planned tasks, how would you prioritize the remaining tasks on your list?
 
