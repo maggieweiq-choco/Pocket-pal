@@ -216,23 +216,6 @@ export async function getInventory(req, res) {
   res.json(rows)
 }
 
-// GET /api/pets/:id/journal?limit=20&today=true
-export async function getJournal(req, res) {
-  const limit = Math.min(Number.parseInt(req.query.limit, 10) || 100, 500)
-  const todayOnly = req.query.today === 'true'
-  const { rows } = await pool.query(
-    `SELECT j.*, a.name AS activity_name, i.name AS item_name
-     FROM journal_entries j
-     LEFT JOIN activities a ON a.id = j.activity_id
-     LEFT JOIN items i ON i.id = j.item_id
-     WHERE j.pet_id = $1 ${todayOnly ? "AND j.created_at >= date_trunc('day', NOW())" : ''}
-     ORDER BY j.created_at DESC, j.id DESC
-     LIMIT $2`,
-    [parseId(req.params.id), limit]
-  )
-  res.json(rows)
-}
-
 // POST /api/pets/:id/actions/:slug — go out to farm, fish, work, or picnic
 export async function doActivity(req, res) {
   const id = parseId(req.params.id)

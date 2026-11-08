@@ -108,12 +108,6 @@ The pet's home plays a Spotify playlist that matches its current mood, such as a
 
 [gif goes here]
 
-### ✅ Activity Journal
-
-Every action the pet takes, such as working, eating, buying, or leveling up, is saved to a journal so users can look back at their pet's day and see how coins were earned and spent.
-
-[gif goes here]
-
 ### ✅ Log in with GitHub
 
 Users log in with their GitHub account (OAuth with Passport). Logged-out visitors see a landing page, and logged-in users see their GitHub avatar and username in the navbar with a Logout button. Each account adopts one pet, and only the owner can take care of it. Anyone can browse the Pet Gallery and filter or sort it.

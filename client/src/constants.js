@@ -85,16 +85,3 @@ export function effectChips(item) {
     .filter(([, value]) => value)
     .map(([stat, value]) => `${value > 0 ? '+' : ''}${value} ${stat}`)
 }
-
-export function formatChanges(entry) {
-  return [
-    ['coins', entry.coins_change],
-    ['energy', entry.energy_change],
-    ['hunger', entry.hunger_change],
-    ['happiness', entry.happiness_change],
-    ['hygiene', entry.hygiene_change],
-    ['XP', entry.xp_change]
-  ]
-    .filter(([, value]) => value)
-    .map(([label, value]) => ({ label, value, text: `${value > 0 ? '+' : ''}${value} ${label}` }))
-}

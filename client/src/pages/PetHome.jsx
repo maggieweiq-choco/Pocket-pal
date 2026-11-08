@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
@@ -6,14 +6,12 @@ import { useWorld } from '../hooks'
 import { EDIBLE_CATEGORIES, MOODS, WEATHER, effectChips, itemEmoji, weatherEffect } from '../constants'
 import Room from '../components/Room'
 import StatBar from '../components/StatBar'
-import JournalList from '../components/JournalList'
 import Modal, { ConfirmModal } from '../components/Modal'
 
 export default function PetHome() {
   const { pet, setPet, setPetId, loadUser, notify } = useApp()
   const navigate = useNavigate()
   const { weather, activities } = useWorld(pet.id)
-  const [journal, setJournal] = useState([])
   const [playlist, setPlaylist] = useState(null)
   const [playing, setPlaying] = useState(false)
   const [modal, setModal] = useState(null)
@@ -22,15 +20,6 @@ export default function PetHome() {
   const [editForm, setEditForm] = useState({ name: pet.name, personality: pet.personality })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-
-  const loadJournal = useCallback(
-    () => api.get(`/pets/${pet.id}/journal?today=true&limit=5`).then(setJournal).catch(() => {}),
-    [pet.id]
-  )
-
-  useEffect(() => {
-    loadJournal()
-  }, [loadJournal, pet.coins, pet.happiness])
 
   useEffect(() => {
     api.get(`/playlists/${pet.mood}`).then(setPlaylist).catch(() => setPlaylist(null))
@@ -202,14 +191,6 @@ export default function PetHome() {
             <p className="muted">No playlist for this mood yet.</p>
           )}
         </section>
-
-        <section className="card card-compact">
-          <div className="card-header">
-            <h3>📖 Today</h3>
-            <Link to="journal">All &gt;</Link>
-          </div>
-          <JournalList entries={journal.slice(0, 3)} />
-        </section>
       </div>
 
       {playing && playlist && (
@@ -270,7 +251,7 @@ export default function PetHome() {
       {modal === 'release' && (
         <ConfirmModal
           title={`Release ${pet.name}?`}
-          message={`${pet.name}, its items, and its journal will be gone for good.`}
+          message={`${pet.name} and its items will be gone for good.`}
           confirmLabel="Release"
           busy={busy}
           onConfirm={release}

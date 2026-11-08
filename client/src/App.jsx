@@ -8,7 +8,6 @@ import GoOut from './pages/GoOut'
 import Cafe from './pages/Cafe'
 import Shop from './pages/Shop'
 import Wardrobe from './pages/Wardrobe'
-import Journal from './pages/Journal'
 import Gallery from './pages/Gallery'
 
 export default function App() {
@@ -26,7 +25,6 @@ export default function App() {
             <Route path="cafe" element={<Cafe />} />
             <Route path="shop" element={<Shop />} />
             <Route path="wardrobe" element={<Wardrobe />} />
-            <Route path="journal" element={<Journal />} />
           </Route>
           <Route
             path="*"

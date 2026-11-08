@@ -16,7 +16,6 @@ router.get('/:id/weather', pets.petWeather)
 router.get('/:id/room', pets.getRoom)
 router.patch('/:id/room', requireOwner, pets.updateRoom)
 router.get('/:id/inventory', pets.getInventory)
-router.get('/:id/journal', pets.getJournal)
 
 // Only the owner can take care of a pet
 router.post('/:id/actions/:slug', requireOwner, pets.doActivity)

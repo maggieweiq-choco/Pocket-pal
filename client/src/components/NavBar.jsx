@@ -16,8 +16,7 @@ export default function NavBar() {
         [`/pets/${petId}/explore`, 'Go Out'],
         [`/pets/${petId}/cafe`, 'Café'],
         [`/pets/${petId}/shop`, 'Shop'],
-        [`/pets/${petId}/wardrobe`, 'Wardrobe'],
-        [`/pets/${petId}/journal`, 'Journal']
+        [`/pets/${petId}/wardrobe`, 'Wardrobe']
       ]
     : user ? [['/adopt', 'Adopt']] : []
 
@@ -62,7 +61,7 @@ export default function NavBar() {
       {confirming && (
         <ConfirmModal
           title="Reset all data?"
-          message="Every pet, item, and journal entry goes back to the sample data. This can't be undone."
+          message="Every pet and item goes back to the sample data. This can't be undone."
           confirmLabel="Reset"
           busy={busy}
           onConfirm={resetData}
