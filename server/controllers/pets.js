@@ -56,17 +56,17 @@ export async function listPets(req, res) {
   }
   const { rows } = await pool.query(
     `SELECT p.id, p.name, p.species, p.sprite_id, p.personality, p.level, p.cheers,
-       p.hunger, p.energy, p.happiness, u.username, u.avatar_seed, u.city
+       p.hunger, p.energy, p.happiness, p.hygiene, u.username, u.avatar_seed, u.avatar_url AS github_avatar, u.city
      FROM pets p JOIN users u ON u.id = p.user_id
      ${where}
      ORDER BY ${sort}`,
     params
   )
-  res.json(rows.map(({ avatar_seed, ...pet }) => ({
+  res.json(rows.map(({ avatar_seed, github_avatar, ...pet }) => ({
     ...pet,
     mood: getMood(pet),
     sprite_url: spriteUrl(pet.sprite_id),
-    avatar_url: avatarUrl(avatar_seed)
+    avatar_url: github_avatar ?? avatarUrl(avatar_seed)
   })))
 }
 
@@ -80,16 +80,13 @@ export function getOptions(req, res) {
 }
 
 // POST /api/pets — creates the owner, the pet, and its starter kit
+// POST /api/pets — the logged-in user adopts their (one) pet
 export async function adoptPet(req, res) {
-  const { username, city } = req.body
+  const { city } = req.body
   const name = validatePetFields(req.body)
   const chosen = species.find((s) => s.name === req.body.species)
   if (!chosen) throw new HttpError(400, 'Please choose a species')
-
-  const cleanUsername = typeof username === 'string' ? username.trim() : ''
-  if (cleanUsername.length < 1 || cleanUsername.length > 20) {
-    throw new HttpError(400, 'Your name must be 1–20 characters')
-  }
+  if (req.user.pet_id) throw new HttpError(409, 'You already have a pet! Release it first to adopt a new one.')
 
   let place = null
   if (city?.trim()) {
@@ -98,11 +95,13 @@ export async function adoptPet(req, res) {
   }
 
   const petId = await withTransaction(async (client) => {
-    const { rows: [user] } = await client.query(
-      `INSERT INTO users (username, avatar_seed, city, latitude, longitude)
-       VALUES ($1, $1, $2, $3, $4) RETURNING id`,
-      [cleanUsername, place?.city ?? null, place?.latitude ?? null, place?.longitude ?? null]
-    )
+    const user = req.user
+    if (place) {
+      await client.query(
+        'UPDATE users SET city = $2, latitude = $3, longitude = $4 WHERE id = $1',
+        [user.id, place.city, place.latitude, place.longitude]
+      )
+    }
     const { rows: [pet] } = await client.query(
       `INSERT INTO pets (user_id, name, species, sprite_id, personality, coins)
        VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
@@ -515,6 +514,50 @@ export async function listenTogether(req, res) {
       happiness_change: 5
     })
     return { pet: await getPetView(client, id), message: `${pet.name} loved the music! +5 happiness` }
+  })
+  res.json(result)
+}
+
+// Furniture in the pet's house that changes its stats when clicked (rooms from the Pocket Pal build plan).
+// The fridge, closet and front door use existing features instead (eat an item, wardrobe, go out).
+const HOME_SPOTS = {
+  stove: { stats: { hunger: 20, energy: -5 }, description: 'Cooked a warm meal', message: (n) => `${n} cooked a warm meal 🍳 +20 hunger` },
+  tv: { stats: { happiness: 15, energy: 5 }, description: 'Watched TV on the sofa', message: (n) => `${n} watched cartoons on the sofa 📺 +15 happiness, +5 energy` },
+  book: { stats: { happiness: 10, energy: 10 }, description: 'Read a book on the sofa', message: (n) => `${n} read a story book 📖 +10 happiness, +10 energy` },
+  bed: { stats: { energy: 30, hunger: -5 }, description: 'Took a nap in bed', message: (n) => `${n} had a cozy nap 💤 +30 energy` },
+  sink: { stats: { hygiene: 10 }, description: 'Washed up at the sink', message: (n) => `${n} washed their face and paws 🫧 +10 hygiene` },
+  toilet: { stats: { hygiene: 15 }, description: 'Used the toilet', message: (n) => `${n} used the toilet 🚽 +15 hygiene` },
+  shower: { stats: { hygiene: 40, energy: -5 }, description: 'Took a shower', message: (n) => `${n} is squeaky clean 🚿 +40 hygiene` }
+}
+const HOME_COOLDOWN_MINUTES = 10
+
+// POST /api/pets/:id/home/:spot — use a piece of furniture, once every 10 minutes each
+export async function useHomeSpot(req, res) {
+  const id = parseId(req.params.id)
+  const spot = HOME_SPOTS[req.params.spot]
+  if (!spot) throw new HttpError(404, 'There is nothing like that in the room')
+
+  const result = await withTransaction(async (client) => {
+    const pet = await lockPet(client, id)
+    const { rowCount } = await client.query(
+      `SELECT 1 FROM journal_entries
+       WHERE pet_id = $1 AND action_type = 'home' AND description = $2
+         AND created_at > NOW() - make_interval(mins => $3)`,
+      [id, spot.description, HOME_COOLDOWN_MINUTES]
+    )
+    if (rowCount) throw new HttpError(400, `${pet.name} just did that. Try again in a few minutes!`)
+
+    await changeStats(client, id, spot.stats)
+    await logJournal(client, {
+      pet_id: id,
+      action_type: 'home',
+      description: spot.description,
+      hunger_change: spot.stats.hunger ?? 0,
+      energy_change: spot.stats.energy ?? 0,
+      happiness_change: spot.stats.happiness ?? 0,
+      hygiene_change: spot.stats.hygiene ?? 0
+    })
+    return { pet: await getPetView(client, id), message: spot.message(pet.name) }
   })
   res.json(result)
 }

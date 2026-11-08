@@ -3,16 +3,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
 import { useWorld } from '../hooks'
-import { MOODS, WEATHER, weatherEffect } from '../constants'
+import { EDIBLE_CATEGORIES, MOODS, WEATHER, effectChips, itemEmoji, weatherEffect } from '../constants'
 import Room from '../components/Room'
-import RoomGame from '../components/RoomGame'
-import RoomEditor from '../components/RoomEditor'
 import StatBar from '../components/StatBar'
 import JournalList from '../components/JournalList'
 import Modal, { ConfirmModal } from '../components/Modal'
 
 export default function PetHome() {
-  const { pet, setPet, setPetId, notify } = useApp()
+  const { pet, setPet, setPetId, loadUser, notify } = useApp()
   const navigate = useNavigate()
   const { weather, activities } = useWorld(pet.id)
   const [journal, setJournal] = useState([])
@@ -20,12 +18,7 @@ export default function PetHome() {
   const [playing, setPlaying] = useState(false)
   const [modal, setModal] = useState(null)
   const [personalities, setPersonalities] = useState([])
-  const [room, setRoom] = useState(null)
-  const [roomOptions, setRoomOptions] = useState(null)
-  const [roomDraft, setRoomDraft] = useState(null)
-  const [roomError, setRoomError] = useState('')
-  const [savingRoom, setSavingRoom] = useState(false)
-  const [gameRoom, setGameRoom] = useState(false)
+  const [fridge, setFridge] = useState([])
   const [editForm, setEditForm] = useState({ name: pet.name, personality: pet.personality })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -45,34 +38,9 @@ export default function PetHome() {
 
   useEffect(() => {
     api.get('/pets/options')
-      .then((o) => {
-        setPersonalities(o.personalities)
-        setRoomOptions(o.room)
-      })
+      .then((o) => setPersonalities(o.personalities))
       .catch(() => {})
   }, [])
-
-  useEffect(() => {
-    api.get(`/pets/${pet.id}/room`).then(setRoom).catch(() => {})
-  }, [pet.id])
-
-  function startDecorating() {
-    setRoomDraft(room)
-    setRoomError('')
-  }
-
-  async function saveRoom() {
-    setSavingRoom(true)
-    try {
-      setRoom(await api.patch(`/pets/${pet.id}/room`, roomDraft))
-      setRoomDraft(null)
-      notify('Room saved! 🏠')
-    } catch (err) {
-      setRoomError(err.message)
-    } finally {
-      setSavingRoom(false)
-    }
-  }
 
   function openEdit() {
     setEditForm({ name: pet.name, personality: pet.personality })
@@ -100,6 +68,7 @@ export default function PetHome() {
       await api.delete(`/pets/${pet.id}`)
       notify(`${pet.name} was released. Goodbye, friend 👋`)
       setPetId(null)
+      await loadUser()
       navigate('/')
     } catch (err) {
       notify(err.message, 'error')
@@ -117,18 +86,46 @@ export default function PetHome() {
     }
   }
 
-  // Called when the pet presses E next to furniture in the game room.
-  // TODO (game room): call a backend endpoint here that changes the pet's stats,
-  // then setPet(updated) so the stat bars update.
-  function handleFurniture(key) {
-    const lines = {
-      fridge: `${pet.name} peeks into the fridge 🧊`,
-      stove: `${pet.name} cooks something tasty 🍳`,
-      sink: `${pet.name} washes up 🫧`,
-      sofa: `${pet.name} watches TV on the sofa 📺`,
-      bed: `${pet.name} takes a little nap 💤`
+  // Clicking furniture in the room
+  async function useFurniture(key) {
+    if (key === 'closet') return navigate('wardrobe')
+    if (key === 'door') return navigate('explore')
+    if (key === 'radio') {
+      setPlaying(true)
+      return listenTogether()
     }
-    notify(lines[key] ?? `${pet.name} uses the ${key}`)
+    if (key === 'fridge') return openFridge()
+    try {
+      const { pet: updated, message } = await api.post(`/pets/${pet.id}/home/${key}`)
+      setPet(updated)
+      notify(message)
+    } catch (err) {
+      notify(err.message, 'error')
+    }
+  }
+
+  async function openFridge() {
+    try {
+      const items = await api.get(`/pets/${pet.id}/inventory`)
+      setFridge(items.filter((item) => EDIBLE_CATEGORIES.includes(item.category)))
+      setModal('fridge')
+    } catch (err) {
+      notify(err.message, 'error')
+    }
+  }
+
+  async function eat(item) {
+    setBusy(true)
+    try {
+      const { pet: updated, message } = await api.post(`/pets/${pet.id}/items/${item.id}/use`)
+      setPet(updated)
+      notify(message)
+      setModal(null)
+    } catch (err) {
+      notify(err.message, 'error')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const effects = weather
@@ -139,129 +136,91 @@ export default function PetHome() {
 
   return (
     <>
-      <div className="title-row">
-        <h1 className="page-title">{pet.name}&rsquo;s Room</h1>
-        <div className="button-row">
-          {room && (
-            <button className="btn" onClick={() => setGameRoom(!gameRoom)}>
-              {gameRoom ? '🏠 Classic room' : '🎮 Game room (beta)'}
-            </button>
-          )}
-          {room && roomOptions && !roomDraft && (
-            <button className="btn" onClick={startDecorating}>🎨 Decorate</button>
-          )}
-        </div>
-      </div>
-
-      {room && (gameRoom
-        ? <RoomGame pet={pet} room={roomDraft ?? room} onInteract={handleFurniture} />
-        : <Room pet={pet} room={roomDraft ?? room} weather={weather} />)}
-      {roomDraft && (
-        <RoomEditor
-          draft={roomDraft}
-          options={roomOptions}
-          onChange={setRoomDraft}
-          onSave={saveRoom}
-          onCancel={() => setRoomDraft(null)}
-          saving={savingRoom}
-          error={roomError}
-        />
-      )}
-
-      <div className="home-grid">
-        <section className="card pet-card">
-          <div className="pet-card-top">
-            <img className="pet-card-avatar" src={pet.sprite_url} alt="" />
-            <div>
-              <h2 className="pet-name">{pet.name}</h2>
-              <p className="muted">{pet.species} · Level {pet.level} · {pet.personality}</p>
-              <span className={`mood-pill mood-pill-${pet.mood}`}>{mood.emoji} Mood: {mood.label}</span>
-              <div className="button-row">
-                <button className="btn" onClick={openEdit}>Edit Pet</button>
-                <button className="btn" onClick={() => setModal('release')}>Release</button>
-              </div>
-            </div>
+      <section className="home-hud">
+        <div className="hud-pet">
+          <img className="hud-avatar" src={pet.sprite_url} alt="" />
+          <div>
+            <h1 className="hud-name">{pet.name}</h1>
+            <p className="hud-meta">
+              {pet.species} · Lv {pet.level} · 🪙 {pet.coins}
+              <span className={`mood-pill mood-pill-${pet.mood}`}>{mood.emoji} {mood.label}</span>
+            </p>
           </div>
-          <StatBar label="Hunger" value={pet.hunger} />
-          <StatBar label="Energy" value={pet.energy} />
-          <StatBar label="Happiness" value={pet.happiness} />
-          <StatBar label="XP" value={pet.xp} max={pet.xp_per_level} kind="xp" />
+          <div className="hud-actions">
+            <button className="btn btn-small" onClick={openEdit}>Edit</button>
+            <button className="btn btn-small" onClick={() => setModal('release')}>Release</button>
+          </div>
+        </div>
+        <div className="hud-stats">
+          <StatBar label="🍙 Hunger" value={pet.hunger} />
+          <StatBar label="⚡ Energy" value={pet.energy} />
+          <StatBar label="💖 Happiness" value={pet.happiness} />
+          <StatBar label="🫧 Hygiene" value={pet.hygiene ?? 0} />
+        </div>
+        <StatBar label="⭐ XP" value={pet.xp} max={pet.xp_per_level} kind="xp" />
+      </section>
+
+      <Room pet={pet} weather={weather} onUse={useFurniture} />
+
+      <div className="home-row">
+        <section className="card card-compact">
+          <div className="card-header">
+            <h3>{WEATHER[weather?.type]?.emoji ?? '⛅'} Weather{pet.owner.city && ` · ${pet.owner.city}`}</h3>
+            <span className="source">Open-Meteo</span>
+          </div>
+          {weather ? (
+            <>
+              <p className="weather-line">
+                <strong>{WEATHER[weather.type]?.label}</strong>
+                {weather.temperature != null && ` · ${weather.temperature}°C`}
+              </p>
+              {weather.fallback && <p className="small muted">No city set, so it&rsquo;s always sunny here.</p>}
+              {effects.map((e) => <p key={e.name} className="small">{e.name}: {e.text}</p>)}
+              {!effects.length && <p className="small muted">A normal day. Every activity is open.</p>}
+            </>
+          ) : (
+            <p className="muted">Checking the sky…</p>
+          )}
         </section>
 
-        <div className="stack">
-          <section className="card">
-            <div className="card-header">
-              <h3>Today&rsquo;s Weather{pet.owner.city && ` · ${pet.owner.city}`}</h3>
-              <span className="source">via Open-Meteo</span>
-            </div>
-            {weather ? (
-              <div className="weather">
-                <span className="weather-icon">{WEATHER[weather.type]?.emoji}</span>
-                <div>
-                  <strong className="weather-title">
-                    {WEATHER[weather.type]?.label}
-                    {weather.temperature != null && ` · ${weather.temperature}°C`}
-                  </strong>
-                  {weather.fallback && <p className="muted">No city set, so it&rsquo;s always sunny here.</p>}
-                  {effects.map((e) => <p key={e.name} className="small">{e.name}: {e.text}</p>)}
-                  {!effects.length && <p className="small">A normal day. Every activity is open.</p>}
-                </div>
+        <section className="card card-compact">
+          <div className="card-header">
+            <h3>🎵 Mood Music</h3>
+            <span className="source">Spotify</span>
+          </div>
+          {playlist ? (
+            <>
+              <p className="small">{mood.label} → <strong>&ldquo;{playlist.playlist_name}&rdquo;</strong></p>
+              <div className="button-row">
+                <button className="btn btn-small btn-primary" onClick={() => setPlaying(!playing)}>
+                  {playing ? 'Hide player' : 'Play'}
+                </button>
+                <button className="btn btn-small" onClick={listenTogether}>Listen together +5 💖</button>
               </div>
-            ) : (
-              <p className="muted">Checking the sky…</p>
-            )}
-          </section>
+            </>
+          ) : (
+            <p className="muted">No playlist for this mood yet.</p>
+          )}
+        </section>
 
-          <section className="card">
-            <div className="card-header">
-              <h3>Mood Music</h3>
-              <span className="source">via Spotify</span>
-            </div>
-            {playlist ? (
-              <>
-                <p>
-                  <strong>{mood.label} → &ldquo;{playlist.playlist_name}&rdquo;</strong>
-                </p>
-                <div className="button-row">
-                  <button className="btn btn-primary" onClick={() => setPlaying(!playing)}>
-                    {playing ? 'Hide player' : 'Play'}
-                  </button>
-                  <button className="btn" onClick={listenTogether}>Listen Together (+5 happiness)</button>
-                </div>
-                {playing && (
-                  <iframe
-                    className="spotify"
-                    title={playlist.playlist_name}
-                    src={`https://open.spotify.com/embed/playlist/${playlist.spotify_playlist_id}`}
-                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                    loading="lazy"
-                  />
-                )}
-              </>
-            ) : (
-              <p className="muted">No playlist for this mood yet.</p>
-            )}
-          </section>
-
-          <section className="card">
-            <h3>Where should {pet.name} go?</h3>
-            <div className="go-grid">
-              <Link className="btn btn-primary" to="explore">Go Out (farm, fish, work)</Link>
-              <Link className="btn" to="cafe">Café</Link>
-              <Link className="btn" to="shop">Shop</Link>
-              <Link className="btn" to="wardrobe">Wardrobe</Link>
-            </div>
-          </section>
-        </div>
+        <section className="card card-compact">
+          <div className="card-header">
+            <h3>📖 Today</h3>
+            <Link to="journal">All &gt;</Link>
+          </div>
+          <JournalList entries={journal.slice(0, 3)} />
+        </section>
       </div>
 
-      <section className="card">
-        <div className="card-header">
-          <h3>Today&rsquo;s Journal</h3>
-          <Link to="journal">View all &gt;</Link>
-        </div>
-        <JournalList entries={journal} />
-      </section>
+      {playing && playlist && (
+        <iframe
+          className="spotify"
+          title={playlist.playlist_name}
+          src={`https://open.spotify.com/embed/playlist/${playlist.spotify_playlist_id}`}
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+        />
+      )}
 
       {modal === 'edit' && (
         <Modal title={`Edit ${pet.name}`} onClose={() => setModal(null)}>
@@ -282,6 +241,30 @@ export default function PetHome() {
               <button className="btn btn-primary" disabled={busy}>Save</button>
             </div>
           </form>
+        </Modal>
+      )}
+      {modal === 'fridge' && (
+        <Modal title="🧊 Fridge" onClose={() => setModal(null)}>
+          {fridge.length ? (
+            <ul className="fridge-list">
+              {fridge.map((item) => (
+                <li key={item.id}>
+                  <span className="fridge-emoji">{itemEmoji(item)}</span>
+                  <span className="fridge-name">
+                    <strong>{item.name}</strong> x{item.quantity}
+                    <span className="small muted">{effectChips(item).join(' · ')}</span>
+                  </span>
+                  <button className="btn btn-small btn-primary" disabled={busy} onClick={() => eat(item)}>Eat</button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">The fridge is empty. Buy snacks at the café, or go farming and fishing.</p>
+          )}
+          <div className="modal-actions">
+            <Link className="btn" to="cafe">Go to Café</Link>
+            <button className="btn" onClick={() => setModal(null)}>Close</button>
+          </div>
         </Modal>
       )}
       {modal === 'release' && (

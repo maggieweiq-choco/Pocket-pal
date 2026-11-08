@@ -33,6 +33,14 @@ const CATEGORY_EMOJI = {
 export const OUTFIT_CATEGORIES = ['hat', 'clothes', 'shoes', 'accessory']
 export const EDIBLE_CATEGORIES = ['food', 'drink', 'crop', 'fish']
 
+// One worn item per slot (hat, clothes, shoes, accessory)
+export const wornItems = (pet) =>
+  Object.values(Object.fromEntries((pet.equipped ?? []).map((item) => [item.category, item])))
+
+// CSS classes that place a worn item on the pet's body, e.g. "outfit outfit-accessory outfit-star-sunglasses"
+export const outfitClass = (item) =>
+  `outfit outfit-${item.category} outfit-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+
 export const itemEmoji = (item) => ITEM_EMOJI[item.name] ?? CATEGORY_EMOJI[item.category] ?? '📦'
 
 export const WEATHER = {
@@ -84,6 +92,7 @@ export function formatChanges(entry) {
     ['energy', entry.energy_change],
     ['hunger', entry.hunger_change],
     ['happiness', entry.happiness_change],
+    ['hygiene', entry.hygiene_change],
     ['XP', entry.xp_change]
   ]
     .filter(([, value]) => value)

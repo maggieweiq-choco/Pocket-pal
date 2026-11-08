@@ -1,17 +1,52 @@
 import './config/dotenv.js'
 import express from 'express'
+import session from 'express-session'
+import passport from 'passport'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import petsRouter from './routes/pets.js'
 import itemsRouter from './routes/items.js'
 import { authRouter, spotifyApiRouter } from './routes/spotify.js'
+import authRoutes from './routes/auth.js'
+import { GitHub } from './config/auth.js'
+import { pool } from './config/database.js'
 
 const PORT = process.env.PORT || 3001
 const app = express()
 
 app.use(express.json())
 
+// Login sessions (GitHub OAuth through Passport)
+const production = process.env.NODE_ENV === 'production'
+if (production) app.set('trust proxy', 1) // Render sits behind a proxy; needed for secure cookies
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'pocketpal-dev-secret',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: 'lax', secure: production, maxAge: 7 * 24 * 60 * 60 * 1000 }
+}))
+app.use(passport.initialize())
+app.use(passport.session())
+passport.use(GitHub)
+
+// Only the user id goes in the session; the user is reloaded on each request
+passport.serializeUser((user, done) => done(null, user.id))
+passport.deserializeUser(async (id, done) => {
+  try {
+    const { rows: [user] } = await pool.query(
+      `SELECT u.id, u.username, u.avatar_url, u.city, p.id AS pet_id
+       FROM users u LEFT JOIN pets p ON p.user_id = u.id
+       WHERE u.id = $1`,
+      [id]
+    )
+    done(null, user ?? false) // false logs out a user that no longer exists (e.g. after Reset Data)
+  } catch (error) {
+    done(error)
+  }
+})
+
+app.use('/auth', authRoutes)
 app.use('/auth', authRouter)
 app.use('/api/pets', spotifyApiRouter)
 app.use('/api/pets', petsRouter)

@@ -5,7 +5,7 @@ import { useApp } from '../AppContext'
 import { ConfirmModal } from './Modal'
 
 export default function NavBar() {
-  const { petId, setPetId, pet, notify } = useApp()
+  const { user, loadUser, logout, petId, setPetId, pet, notify } = useApp()
   const navigate = useNavigate()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -19,7 +19,7 @@ export default function NavBar() {
         [`/pets/${petId}/wardrobe`, 'Wardrobe'],
         [`/pets/${petId}/journal`, 'Journal']
       ]
-    : [['/adopt', 'Adopt']]
+    : user ? [['/adopt', 'Adopt']] : []
 
   async function resetData() {
     setBusy(true)
@@ -27,6 +27,7 @@ export default function NavBar() {
       await api.post('/reset')
       setPetId(null)
       setConfirming(false)
+      await loadUser() // sample data replaces every account, so this logs you out
       notify('Database reset! Pick a pet to play with.')
       navigate('/')
     } catch (error) {
@@ -47,7 +48,16 @@ export default function NavBar() {
       </nav>
       <div className="nav-right">
         {pet && <span className="coin-pill">🪙 {pet.coins} coins</span>}
-        <button className="btn btn-small" onClick={() => setConfirming(true)}>Reset Data</button>
+        {user && <button className="btn btn-small" onClick={() => setConfirming(true)}>Reset Data</button>}
+        {user ? (
+          <span className="nav-user">
+            {user.avatar_url && <img className="nav-avatar" src={user.avatar_url} alt="" />}
+            <span className="nav-username">{user.username}</span>
+            <button className="btn btn-small" onClick={logout}>Logout</button>
+          </span>
+        ) : user === null ? (
+          <a className="btn btn-small btn-primary" href="/auth/github">Log in with GitHub</a>
+        ) : null}
       </div>
       {confirming && (
         <ConfirmModal

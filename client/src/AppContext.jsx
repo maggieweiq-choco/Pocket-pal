@@ -13,6 +13,8 @@ function readStoredPetId() {
 }
 
 export function AppProvider({ children }) {
+  // undefined while we ask the server, then null (logged out) or the GitHub user
+  const [user, setUser] = useState(undefined)
   const [petId, setPetIdState] = useState(readStoredPetId)
   const [pet, setPet] = useState(null)
   const [toasts, setToasts] = useState([])
@@ -45,13 +47,38 @@ export function AppProvider({ children }) {
     setTimeout(() => setToasts((current) => current.filter((t) => t.id !== id)), 3500)
   }, [])
 
+  // Who is logged in? The session cookie is sent automatically (same origin)
+  const loadUser = useCallback(async () => {
+    try {
+      const response = await fetch('/auth/login/success')
+      const json = await response.json()
+      setUser(json.user ?? null)
+      if (json.user?.pet_id) setPetId(json.user.pet_id)
+      else setPetId(null)
+      return json.user ?? null
+    } catch {
+      setUser(null)
+      return null
+    }
+  }, [setPetId])
+
+  useEffect(() => {
+    loadUser()
+  }, [loadUser])
+
+  const logout = useCallback(async () => {
+    await fetch('/auth/logout').catch(() => {})
+    setPetId(null)
+    window.location.href = '/'
+  }, [setPetId])
+
   // Load the saved pet's coins for the navbar on first visit
   useEffect(() => {
     if (petId && !pet) refreshPet(petId).catch(() => setPetId(null))
   }, [petId, pet, refreshPet, setPetId])
 
   return (
-    <AppContext.Provider value={{ petId, setPetId, pet, setPet, refreshPet, notify, toasts }}>
+    <AppContext.Provider value={{ user, loadUser, logout, petId, setPetId, pet, setPet, refreshPet, notify, toasts }}>
       {children}
     </AppContext.Provider>
   )

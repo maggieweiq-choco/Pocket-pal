@@ -2,22 +2,21 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
+import Login from './Login'
 
-const emptyForm = { username: '', city: '', name: '', species: 'Pikachu', personality: 'Cheerful' }
+const emptyForm = { city: '', name: '', species: 'Pikachu', personality: 'Cheerful' }
 
 export default function Welcome() {
-  const { pet, setPetId, setPet, notify } = useApp()
+  const { user, loadUser, pet, setPetId, setPet, notify } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
   const [options, setOptions] = useState({ species: [], personalities: [] })
-  const [samples, setSamples] = useState([])
   const [form, setForm] = useState(emptyForm)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     api.get('/pets/options').then(setOptions).catch(() => {})
-    api.get('/pets?sort=newest').then(setSamples).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -38,6 +37,7 @@ export default function Welcome() {
       const created = await api.post('/pets', form)
       setPet(created)
       setPetId(created.id)
+      await loadUser()
       notify(`Welcome home, ${created.name}! You got a starter kit 🎁`)
       navigate(`/pets/${created.id}`)
     } catch (err) {
@@ -47,10 +47,9 @@ export default function Welcome() {
     }
   }
 
-  function playAs(sample) {
-    setPetId(sample.id)
-    navigate(`/pets/${sample.id}`)
-  }
+  // Logged-out landing page
+  if (user === undefined) return <p className="muted loading">Loading…</p>
+  if (!user) return <Login />
 
   return (
     <>
@@ -62,8 +61,8 @@ export default function Welcome() {
             The world follows your real local weather, so every day feels a little different.
           </p>
           <div className="hero-actions">
-            {pet ? (
-              <Link className="btn btn-primary" to={`/pets/${pet.id}`}>Visit {pet.name}</Link>
+            {user.pet_id ? (
+              <Link className="btn btn-primary" to={`/pets/${user.pet_id}`}>Visit {pet?.name ?? 'your pet'}</Link>
             ) : (
               <a className="btn btn-primary" href="#adopt">Adopt a pet</a>
             )}
@@ -75,7 +74,7 @@ export default function Welcome() {
         </div>
       </section>
 
-      <div className="grid-2">
+      {!user.pet_id && (
         <form id="adopt" className="card" onSubmit={adopt}>
           <h2>Adopt a pet</h2>
           <p className="muted">Every new pet gets 100 coins, a Basic Tee, and a few snacks.</p>
@@ -103,38 +102,15 @@ export default function Welcome() {
               </select>
             </label>
           </div>
-          <div className="form-row">
-            <label>
-              Your name
-              <input value={form.username} onChange={update('username')} maxLength={20} placeholder="maggie" required />
-            </label>
-            <label>
-              Your city (for real weather)
-              <input value={form.city} onChange={update('city')} placeholder="New York" />
-            </label>
-          </div>
+          <label>
+            Your city (for real weather)
+            <input value={form.city} onChange={update('city')} placeholder="New York" />
+          </label>
 
           {error && <p className="form-error">{error}</p>}
           <button className="btn btn-primary" disabled={busy}>{busy ? 'Adopting…' : 'Adopt'}</button>
         </form>
-
-        <section className="card">
-          <h2>Or play as a sample pet</h2>
-          <p className="muted">No account needed. Pick any pet to look after.</p>
-          <ul className="sample-list">
-            {samples.map((s) => (
-              <li key={s.id}>
-                <img src={s.sprite_url} alt="" />
-                <div>
-                  <strong>{s.name}</strong>
-                  <span className="muted">{s.species} · Lv {s.level} · {s.username}</span>
-                </div>
-                <button className="btn btn-small" onClick={() => playAs(s)}>Play</button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      )}
     </>
   )
 }

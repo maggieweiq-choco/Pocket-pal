@@ -110,9 +110,9 @@ Users can filter shop items by category, such as food, drinks, hats, or clothes,
 
 [gif goes here]
 
-### Mood Music with Spotify
+### ✅ Mood Music with Spotify
 
-Users can connect their Spotify account to play a playlist that matches their pet's current mood, such as an upbeat playlist when the pet is happy or a calm playlist when it is sleepy. Listening to music together gives the pet a small happiness boost.
+The pet's home plays a Spotify playlist that matches its current mood, such as an upbeat playlist when the pet is happy or a calm playlist when it is sleepy. Users can play it right on the page, or click the radio in the bedroom. Listening together gives the pet +5 happiness (once every 30 minutes).
 
 [gif goes here]
 
@@ -158,6 +158,18 @@ Users can reset the database to its default state with sample pets, shop items, 
 
 [gif goes here]
 
+### ✅ Care for Your Pet Around the House
+
+The pet lives in a pixel-art house with three rooms: a living room & kitchen, a bedroom, and a bathroom. Clicking a piece of furniture walks the pet over and changes its stats: the fridge and stove fill hunger, the TV and sofa fill happiness, the bed restores energy, and the sink, toilet, and shower fill the new **hygiene** stat. The front door leads to Go Out and the closet opens the Wardrobe. Every stat slowly drops over time, so users come back to care for their pet again.
+
+[gif goes here]
+
+### ✅ Log in with GitHub
+
+Users log in with their GitHub account (OAuth with Passport). Logged-out visitors see a landing page, and logged-in users see their GitHub avatar and username in the navbar with a Logout button. Each account adopts one pet, and only the owner can take care of it, spend its coins, or release it. Anyone can still browse the Pet Gallery.
+
+[gif goes here]
+
 
 ## Installation Instructions
 
@@ -173,19 +185,24 @@ You need Node.js 20+ and a PostgreSQL database (local or on Render).
 
 2. Copy `server/.env.example` to `server/.env` and fill in either `DATABASE_URL`
    or the `PG*` variables for your database.
-3. Create the tables and sample data:
+3. For GitHub login, create an OAuth App at https://github.com/settings/developers with
+   - Homepage URL: `http://localhost:5173`
+   - Authorization callback URL: `http://localhost:5173/auth/github/callback`
+
+   and put its `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `server/.env`.
+4. Create the tables and sample data:
 
    ```bash
    npm run reset
    ```
 
-4. Start the backend (port 3001) and the frontend together:
+5. Start the backend (port 3001) and the frontend together:
 
    ```bash
    npm run dev
    ```
 
-5. Open the local URL Vite prints (usually http://localhost:5173).
+6. Open http://localhost:5173. The frontend always uses port 5173 (GitHub sends you back there after login), so stop any other app using that port first.
 
 ### Deploying on Render
 
@@ -193,7 +210,13 @@ Create a PostgreSQL database and a Web Service on Render, then set the Web Servi
 
 - **Build command:** `npm run build`
 - **Start command:** `npm start`
-- **Environment variable:** `DATABASE_URL` = the database's internal connection string
+- **Environment variables:**
+  - `DATABASE_URL` = the database's internal connection string
+  - `NODE_ENV` = `production` (needed for secure login cookies)
+  - `SESSION_SECRET` = any long random string
+  - `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` from a second GitHub OAuth App whose callback URL is
+    `https://<your-app>.onrender.com/auth/github/callback`
+  - `GITHUB_CALLBACK_URL` = that same callback URL
 
 Express serves the built React app, so the whole site is one service. Run
 `npm run reset` once from the Render shell (or click **Reset Data** in the app)
