@@ -5,12 +5,15 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import petsRouter from './routes/pets.js'
 import itemsRouter from './routes/items.js'
+import { authRouter, spotifyApiRouter } from './routes/spotify.js'
 
 const PORT = process.env.PORT || 3001
 const app = express()
 
 app.use(express.json())
 
+app.use('/auth', authRouter)
+app.use('/api/pets', spotifyApiRouter)
 app.use('/api/pets', petsRouter)
 app.use('/api', itemsRouter)
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }))

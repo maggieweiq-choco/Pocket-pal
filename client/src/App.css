@@ -350,3 +350,230 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
   .inventory td:last-child { grid-column: 1 / -1; padding-top: 0; }
   .toasts { left: 1rem; right: 1rem; }
 }
+
+/* Bedroom scene */
+.room {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  background: var(--wall);
+}
+.room .room-wall { position: absolute; inset: 0 0 28% 0; background-color: var(--wall); }
+.wallpaper-stripes .room-wall {
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 22px, transparent 22px 44px);
+}
+.wallpaper-dots .room-wall {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.6) 4px, transparent 5px);
+  background-size: 34px 34px;
+}
+.wallpaper-plaid .room-wall {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.28) 0 10px, transparent 10px 40px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 10px, transparent 10px 40px);
+}
+.wallpaper-stars .room-wall {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M15 5l2.4 5 5.6.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z' fill='white' fill-opacity='.6'/%3E%3Ccircle cx='45' cy='40' r='2.5' fill='white' fill-opacity='.7'/%3E%3C/svg%3E");
+  background-size: 60px 60px;
+}
+
+.room-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 28%; }
+.room-floor::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 8px; background: rgba(255, 255, 255, 0.7); }
+.floor-wood .room-floor {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.12), transparent 20%),
+    repeating-linear-gradient(90deg, #d4a373 0 78px, #c08b5c 78px 80px);
+}
+.floor-carpet .room-floor {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.1), transparent 20%),
+    radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1.5px) 0 0 / 8px 8px,
+    #c9a7c7;
+}
+.floor-tile .room-floor {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.1), transparent 20%),
+    conic-gradient(#eee6dc 25%, #d9cfc3 0 50%, #eee6dc 0 75%, #d9cfc3 0) 0 0 / 40px 40px;
+}
+
+.room-window {
+  position: absolute;
+  left: 62%;
+  top: 10%;
+  width: 18%;
+  aspect-ratio: 1.2;
+  border: 8px solid #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.room-window::before, .room-window::after { content: ''; position: absolute; background: #fff; z-index: 1; }
+.room-window::before { left: 50%; top: 0; bottom: 0; width: 6px; transform: translateX(-50%); }
+.room-window::after { top: 50%; left: 0; right: 0; height: 6px; transform: translateY(-50%); }
+.sky-sunny { background: linear-gradient(#8fd3ff, #d6f1ff); }
+.sky-cloudy { background: linear-gradient(#b8c6d4, #e3e9ef); }
+.sky-rain { background: linear-gradient(#7e8ea0, #aab6c3); }
+.sky-snow { background: linear-gradient(#c9d6e3, #eef3f8); }
+.sky-storm { background: linear-gradient(#4b5563, #6b7280); }
+.room-window.sky-night { background: linear-gradient(#1e2a55, #3b4a7a); }
+.sky-icon { font-size: clamp(1.2rem, 3vw, 2.4rem); position: relative; z-index: 2; }
+.precip { position: absolute; inset: 0; }
+.precip-rain, .precip-storm {
+  background-image: repeating-linear-gradient(105deg, transparent 0 6px, rgba(255, 255, 255, 0.6) 6px 7px);
+  background-size: 20px 20px;
+  animation: rain 0.5s linear infinite;
+}
+.precip-snow {
+  background-image: radial-gradient(#fff 1.5px, transparent 2px);
+  background-size: 14px 14px;
+  animation: snow 3s linear infinite;
+}
+@keyframes rain { to { background-position: -4px 20px; } }
+@keyframes snow { to { background-position: 6px 28px; } }
+
+.decor { position: absolute; font-size: clamp(2rem, 6vw, 4.5rem); line-height: 1; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.15)); }
+.decor-frame { left: 24%; top: 12%; font-size: clamp(1.5rem, 4vw, 3rem); }
+.decor-bed { left: 3%; bottom: 12%; font-size: clamp(3rem, 9vw, 6.5rem); }
+.decor-sofa { right: 2%; bottom: 14%; }
+.decor-plant { left: 54%; bottom: 24%; font-size: clamp(1.6rem, 4.5vw, 3.4rem); }
+.decor-toy { left: 38%; bottom: 6%; font-size: clamp(1.2rem, 3vw, 2.2rem); }
+.room-rug {
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  bottom: 3%;
+  height: 14%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  border: 3px dashed rgba(255, 255, 255, 0.6);
+}
+
+.room-pet {
+  position: absolute;
+  bottom: 9%;
+  width: clamp(70px, 13%, 140px);
+  transform: translateX(-50%);
+  transition: left 2.5s ease-in-out;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+.room-pet-body { position: relative; display: block; }
+.room-pet-body.facing-right { transform: scaleX(-1); }
+.room-pet img { width: 100%; display: block; image-rendering: pixelated; }
+.room-pet .outfit { font-size: clamp(1rem, 2.5vw, 1.8rem); }
+.room-pet.is-hopping .room-pet-body { animation: hop 0.5s ease-out; }
+.room-pet.is-hopping .room-pet-body.facing-right { animation-name: hop-flipped; }
+@keyframes hop { 50% { transform: translateY(-22%); } }
+@keyframes hop-flipped { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) translateY(-22%); } }
+.room-pet-shadow { display: block; width: 60%; height: 8px; margin: -4px auto 0; border-radius: 50%; background: rgba(0, 0, 0, 0.15); }
+.room .heart { position: absolute; left: 50%; top: 10%; font-size: 1.4rem; pointer-events: none; animation: heart-up 1s ease-out forwards; }
+@keyframes heart-up { from { transform: translate(-50%, 0) scale(0.6); opacity: 1; } to { transform: translate(-50%, -70px) scale(1.2); opacity: 0; } }
+.speech {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 8px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 14px;
+  border: 2px solid var(--text);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.speech::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--text);
+}
+.room-hint {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  z-index: 2;
+}
+.room.is-night::after { content: ''; position: absolute; inset: 0; background: rgba(25, 25, 70, 0.28); pointer-events: none; z-index: 1; }
+.pet-card-avatar { width: 96px; height: 96px; image-rendering: pixelated; background: var(--surface-muted); border-radius: 16px; }
+
+/* Decorate panel */
+.room-editor .editor-group { margin-bottom: 1rem; }
+.editor-label { display: block; font-weight: 700; margin-bottom: 0.4rem; }
+.swatches { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.swatch {
+  display: block;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--border);
+  cursor: pointer;
+}
+.swatch.selected { box-shadow: 0 0 0 3px var(--primary); }
+.swatch-custom { position: relative; overflow: hidden; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.swatch-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.pattern-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.35rem 0.9rem 0.35rem 0.4rem;
+  border-radius: 999px;
+  border: 2px solid var(--text);
+  background: var(--surface);
+  cursor: pointer;
+}
+.pattern-btn.active { border-color: var(--primary); background: #fff0ec; }
+.pattern-preview { display: inline-block; width: 24px; height: 24px; border-radius: 50%; background-color: var(--wall); border: 1px solid rgba(0, 0, 0, 0.1); }
+
+@media (max-width: 860px) {
+  .room { aspect-ratio: 4 / 3; }
+  .room-window { width: 26%; left: 58%; }
+  .room-hint { display: none; }
+  .pet-card-avatar { margin: 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-pet { transition: none; }
+  .room *, .pet-sprite img, .hero-sprites img { animation: none !important; }
+}
+
+/* Game room (Phaser) */
+.room-game-canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  outline: none;
+}
+.room-game-canvas:focus-visible {
+  box-shadow: 0 0 0 3px #7d8fd1;
+}
+.room-game-canvas canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.room-game-hint {
+  text-align: center;
+  margin: 8px 0 16px;
+}

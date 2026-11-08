@@ -20,6 +20,12 @@ export function getMood({ hunger, energy, happiness }) {
 export const spriteUrl = (spriteId) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${spriteId}.png`
 
+// Animated Black & White sprites exist for the first 649 species
+export const animatedSpriteUrl = (spriteId) =>
+  spriteId <= 649
+    ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${spriteId}.gif`
+    : spriteUrl(spriteId)
+
 export const avatarUrl = (seed) =>
   `https://api.dicebear.com/9.x/pixel-art/svg?seed=${encodeURIComponent(seed)}`
 
@@ -158,6 +164,7 @@ export async function getPetView(db, petId) {
     ...pet,
     mood: getMood(pet),
     sprite_url: spriteUrl(pet.sprite_id),
+    animated_sprite_url: animatedSpriteUrl(pet.sprite_id),
     xp_per_level: XP_PER_LEVEL,
     owner: {
       id: pet.user_id,

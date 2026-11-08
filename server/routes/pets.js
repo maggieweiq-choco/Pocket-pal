@@ -12,6 +12,8 @@ router.patch('/:id', pets.updatePet)
 router.delete('/:id', pets.releasePet)
 
 router.get('/:id/weather', pets.petWeather)
+router.get('/:id/room', pets.getRoom)
+router.patch('/:id/room', pets.updateRoom)
 router.get('/:id/inventory', pets.getInventory)
 router.get('/:id/journal', pets.getJournal)
 

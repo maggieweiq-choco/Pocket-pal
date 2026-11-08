@@ -4,7 +4,9 @@ import { api } from '../api'
 import { useApp } from '../AppContext'
 import { useWorld } from '../hooks'
 import { MOODS, WEATHER, weatherEffect } from '../constants'
-import PetSprite from '../components/PetSprite'
+import Room from '../components/Room'
+import RoomGame from '../components/RoomGame'
+import RoomEditor from '../components/RoomEditor'
 import StatBar from '../components/StatBar'
 import JournalList from '../components/JournalList'
 import Modal, { ConfirmModal } from '../components/Modal'
@@ -18,6 +20,12 @@ export default function PetHome() {
   const [playing, setPlaying] = useState(false)
   const [modal, setModal] = useState(null)
   const [personalities, setPersonalities] = useState([])
+  const [room, setRoom] = useState(null)
+  const [roomOptions, setRoomOptions] = useState(null)
+  const [roomDraft, setRoomDraft] = useState(null)
+  const [roomError, setRoomError] = useState('')
+  const [savingRoom, setSavingRoom] = useState(false)
+  const [gameRoom, setGameRoom] = useState(false)
   const [editForm, setEditForm] = useState({ name: pet.name, personality: pet.personality })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -36,8 +44,35 @@ export default function PetHome() {
   }, [pet.mood])
 
   useEffect(() => {
-    api.get('/pets/options').then((o) => setPersonalities(o.personalities)).catch(() => {})
+    api.get('/pets/options')
+      .then((o) => {
+        setPersonalities(o.personalities)
+        setRoomOptions(o.room)
+      })
+      .catch(() => {})
   }, [])
+
+  useEffect(() => {
+    api.get(`/pets/${pet.id}/room`).then(setRoom).catch(() => {})
+  }, [pet.id])
+
+  function startDecorating() {
+    setRoomDraft(room)
+    setRoomError('')
+  }
+
+  async function saveRoom() {
+    setSavingRoom(true)
+    try {
+      setRoom(await api.patch(`/pets/${pet.id}/room`, roomDraft))
+      setRoomDraft(null)
+      notify('Room saved! 🏠')
+    } catch (err) {
+      setRoomError(err.message)
+    } finally {
+      setSavingRoom(false)
+    }
+  }
 
   function openEdit() {
     setEditForm({ name: pet.name, personality: pet.personality })
@@ -82,6 +117,20 @@ export default function PetHome() {
     }
   }
 
+  // Called when the pet presses E next to furniture in the game room.
+  // TODO (game room): call a backend endpoint here that changes the pet's stats,
+  // then setPet(updated) so the stat bars update.
+  function handleFurniture(key) {
+    const lines = {
+      fridge: `${pet.name} peeks into the fridge 🧊`,
+      stove: `${pet.name} cooks something tasty 🍳`,
+      sink: `${pet.name} washes up 🫧`,
+      sofa: `${pet.name} watches TV on the sofa 📺`,
+      bed: `${pet.name} takes a little nap 💤`
+    }
+    notify(lines[key] ?? `${pet.name} uses the ${key}`)
+  }
+
   const effects = weather
     ? activities.map((a) => ({ name: a.name, ...weatherEffect(a, weather.type) }))
         .filter((e) => e.text !== 'Any weather' && e.text !== 'Normal today')
@@ -90,11 +139,39 @@ export default function PetHome() {
 
   return (
     <>
-      <h1 className="page-title">{pet.name}&rsquo;s Home</h1>
+      <div className="title-row">
+        <h1 className="page-title">{pet.name}&rsquo;s Room</h1>
+        <div className="button-row">
+          {room && (
+            <button className="btn" onClick={() => setGameRoom(!gameRoom)}>
+              {gameRoom ? '🏠 Classic room' : '🎮 Game room (beta)'}
+            </button>
+          )}
+          {room && roomOptions && !roomDraft && (
+            <button className="btn" onClick={startDecorating}>🎨 Decorate</button>
+          )}
+        </div>
+      </div>
+
+      {room && (gameRoom
+        ? <RoomGame pet={pet} room={roomDraft ?? room} onInteract={handleFurniture} />
+        : <Room pet={pet} room={roomDraft ?? room} weather={weather} />)}
+      {roomDraft && (
+        <RoomEditor
+          draft={roomDraft}
+          options={roomOptions}
+          onChange={setRoomDraft}
+          onSave={saveRoom}
+          onCancel={() => setRoomDraft(null)}
+          saving={savingRoom}
+          error={roomError}
+        />
+      )}
+
       <div className="home-grid">
         <section className="card pet-card">
           <div className="pet-card-top">
-            <PetSprite pet={pet} />
+            <img className="pet-card-avatar" src={pet.sprite_url} alt="" />
             <div>
               <h2 className="pet-name">{pet.name}</h2>
               <p className="muted">{pet.species} · Level {pet.level} · {pet.personality}</p>

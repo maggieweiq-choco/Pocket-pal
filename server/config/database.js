@@ -8,6 +8,7 @@ const isLocal = /localhost|127\.0\.0\.1/.test(host)
 
 export const pool = new pg.Pool({
   connectionString,
+  max: Number(process.env.PGPOOL_MAX) || 10,
   ssl: isLocal ? false : { rejectUnauthorized: false }
 })
 

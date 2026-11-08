@@ -3,7 +3,7 @@ import { pool, withTransaction } from './database.js'
 import { items, activities, moodPlaylists, samplePets } from './data.js'
 
 const schema = `
-  DROP TABLE IF EXISTS journal_entries, pet_items, activities, mood_playlists, pets, items, users CASCADE;
+  DROP TABLE IF EXISTS rooms, journal_entries, pet_items, activities, mood_playlists, pets, items, users CASCADE;
 
   CREATE TABLE users (
     id SERIAL PRIMARY KEY,
@@ -12,6 +12,9 @@ const schema = `
     city TEXT,
     latitude NUMERIC,
     longitude NUMERIC,
+    spotify_access_token TEXT,
+    spotify_refresh_token TEXT,
+    spotify_token_expires_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 
@@ -31,6 +34,14 @@ const schema = `
     cheers INTEGER NOT NULL DEFAULT 0,
     last_cared_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+
+  CREATE TABLE rooms (
+    pet_id INTEGER PRIMARY KEY REFERENCES pets(id) ON DELETE CASCADE,
+    wall_color TEXT NOT NULL DEFAULT '#ffe3d3' CHECK (wall_color ~ '^#[0-9a-f]{6}$'),
+    wallpaper TEXT NOT NULL DEFAULT 'plain' CHECK (wallpaper IN ('plain', 'stripes', 'dots', 'plaid', 'stars')),
+    floor TEXT NOT NULL DEFAULT 'wood' CHECK (floor IN ('wood', 'carpet', 'tile')),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 
   CREATE TABLE items (
@@ -132,7 +143,7 @@ export async function resetDatabase() {
       )
     }
 
-    for (const { user, pet, items: owned } of samplePets) {
+    for (const { user, pet, room, items: owned } of samplePets) {
       const { rows: [{ id: userId }] } = await client.query(
         `INSERT INTO users (username, avatar_seed, city, latitude, longitude)
          VALUES ($1, $1, $2, $3, $4) RETURNING id`,
@@ -143,6 +154,10 @@ export async function resetDatabase() {
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
         [userId, pet.name, pet.species, pet.sprite_id, pet.personality, pet.hunger, pet.energy,
           pet.happiness, pet.coins, pet.level, pet.xp, pet.cheers]
+      )
+      await client.query(
+        'INSERT INTO rooms (pet_id, wall_color, wallpaper, floor) VALUES ($1, $2, $3, $4)',
+        [petId, room.wall_color, room.wallpaper, room.floor]
       )
       for (const [name, quantity, isEquipped = false] of owned) {
         await client.query(

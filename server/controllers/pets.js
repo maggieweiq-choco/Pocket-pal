@@ -1,5 +1,5 @@
 import { pool, withTransaction } from '../config/database.js'
-import { species, personalities, starterKit } from '../config/data.js'
+import { species, personalities, starterKit, roomOptions, defaultRoom } from '../config/data.js'
 import { HttpError } from '../utils/httpError.js'
 import { getWeather, geocodeCity } from '../utils/weather.js'
 import {
@@ -29,6 +29,11 @@ const parseId = (value) => {
   const id = Number.parseInt(value, 10)
   if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Invalid id')
   return id
+}
+
+async function findPetOr404(petId) {
+  const { rowCount } = await pool.query('SELECT 1 FROM pets WHERE id = $1', [petId])
+  if (!rowCount) throw new HttpError(404, 'Pet not found')
 }
 
 async function ownerWeather(db, petId) {
@@ -69,7 +74,8 @@ export async function listPets(req, res) {
 export function getOptions(req, res) {
   res.json({
     species: species.map((s) => ({ ...s, sprite_url: spriteUrl(s.sprite_id) })),
-    personalities
+    personalities,
+    room: roomOptions
   })
 }
 
@@ -102,6 +108,8 @@ export async function adoptPet(req, res) {
        VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
       [user.id, name, chosen.name, chosen.sprite_id, req.body.personality, starterKit.coins]
     )
+
+    await client.query('INSERT INTO rooms (pet_id) VALUES ($1)', [pet.id])
 
     for (const [itemName, quantity, isEquipped = false] of starterKit.items) {
       await client.query(
@@ -159,6 +167,43 @@ export async function releasePet(req, res) {
 // GET /api/pets/:id/weather
 export async function petWeather(req, res) {
   res.json(await ownerWeather(pool, parseId(req.params.id)))
+}
+
+// GET /api/pets/:id/room — creates the default room if the pet doesn't have one yet
+export async function getRoom(req, res) {
+  const id = parseId(req.params.id)
+  await findPetOr404(id)
+  const { rows: [room] } = await pool.query(
+    `INSERT INTO rooms (pet_id, wall_color, wallpaper, floor) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (pet_id) DO UPDATE SET pet_id = EXCLUDED.pet_id
+     RETURNING *`,
+    [id, defaultRoom.wall_color, defaultRoom.wallpaper, defaultRoom.floor]
+  )
+  res.json(room)
+}
+
+// PATCH /api/pets/:id/room { wall_color, wallpaper, floor }
+export async function updateRoom(req, res) {
+  const id = parseId(req.params.id)
+  await findPetOr404(id)
+  const wallColor = String(req.body.wall_color ?? '').toLowerCase()
+  if (!/^#[0-9a-f]{6}$/.test(wallColor)) throw new HttpError(400, 'Wall color must look like #ffe3d3')
+  if (!roomOptions.wallpapers.includes(req.body.wallpaper)) {
+    throw new HttpError(400, `Wallpaper must be one of: ${roomOptions.wallpapers.join(', ')}`)
+  }
+  if (!roomOptions.floors.includes(req.body.floor)) {
+    throw new HttpError(400, `Floor must be one of: ${roomOptions.floors.join(', ')}`)
+  }
+
+  const { rows: [room] } = await pool.query(
+    `INSERT INTO rooms (pet_id, wall_color, wallpaper, floor) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (pet_id) DO UPDATE
+       SET wall_color = EXCLUDED.wall_color, wallpaper = EXCLUDED.wallpaper,
+           floor = EXCLUDED.floor, updated_at = NOW()
+     RETURNING *`,
+    [id, wallColor, req.body.wallpaper, req.body.floor]
+  )
+  res.json(room)
 }
 
 // POST /api/pets/:id/cheer

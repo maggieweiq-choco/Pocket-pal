@@ -64,8 +64,8 @@ export default function GoOut() {
             <article key={activity.id} className={`card activity ${effect.blocked ? 'is-disabled' : ''}`}>
               <div className="scene">{ACTIVITY_SCENES[activity.slug] ?? '🗺️'}</div>
               <h3>{activity.name}</h3>
-              <p className="small">Energy -{activity.energy_cost}</p>
-              <p className="small">{rewardText(activity)}</p>
+              <p className="small">⚡ Costs {activity.energy_cost} energy</p>
+              <p className="small up">🪙 Earns {rewardText(activity)}</p>
               <span className="tag">{effect.text}</span>
               <button className="btn btn-primary" disabled={disabled} onClick={() => go(activity)}>
                 {busySlug === activity.slug ? 'On the way…'
@@ -87,7 +87,7 @@ export default function GoOut() {
           <div className="result">
             <PetSprite pet={pet} size="small" />
             <ul>
-              {result.coins > 0 && <li>+{result.coins} coins</li>}
+              {result.coins > 0 && <li className="up">+{result.coins} coins (now {pet.coins})</li>}
               {result.item && <li>+{result.item.quantity} {result.item.name}</li>}
               {result.happiness > 0 && <li>+{result.happiness} happiness</li>}
               <li>{result.energy} energy</li>
