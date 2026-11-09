@@ -64,7 +64,7 @@ Users adopt a pet by choosing a species and giving it a name and personality.
 - Users can rename their pet or change its personality.
 - Users can release (delete) their pet. A confirmation modal appears first to prevent accidents.
 
-[gif goes here]
+![alt text](Adopt&manage.gif)
 
 ### ✅ Your Pet's House
 
@@ -74,7 +74,7 @@ The pet lives in a pixel-art house with three rooms: a living room & kitchen, a 
 - Stats slowly drop over time, even while the user is away, so users come back to care for their pet.
 - The front door leads to Go Out, and the closet opens the Wardrobe.
 
-[gif goes here]
+![alt text](<pet's house.gif>)
 
 ### ✅ Go Out with Real Weather
 
@@ -83,7 +83,7 @@ Users send their pet out to farm, fish, or work a part-time job. Each activity c
 - The app uses the Open-Meteo API to get the user's real local weather.
 - Weather changes the world: rain makes crops grow faster, sunny days give a fishing bonus, and storms keep the pet at home.
 
-[gif goes here]
+![alt text](<go out with real weather.gif>)
 
 ### ✅ Café and Custom Menu Items
 
@@ -91,7 +91,7 @@ Users spend coins at the café on drinks and snacks that restore energy, hunger,
 
 - Users can create their own menu items, such as "Matcha Cake: +20 energy for 30 coins", and edit or delete the items they created.
 
-[gif goes here]
+![alt text](<cafe&costom menu.gif>)
 
 ### ✅ Shop and Wardrobe
 
@@ -100,31 +100,31 @@ Users buy outfits and accessories with their coins. Items the pet cannot afford 
 - Users can filter shop items by category and sort them by price or name.
 - The wardrobe shows everything the pet owns with quantities. Users can equip or unequip outfits, use food, and sell items (with a confirmation modal).
 
-[gif goes here]
+![alt text](shop&wardrobe.gif)
 
 ### ✅ Mood Music with Spotify
 
 The pet's home plays a Spotify playlist that matches its current mood, such as an upbeat playlist when the pet is happy or a calm playlist when it is sleepy. Users can play it right on the page, or click the radio in the bedroom. Listening together gives the pet +5 happiness (once every 30 minutes).
 
-[gif goes here]
+![alt text](<Mood Music.gif>)
 
 ### ✅ Log in with GitHub
 
 Users log in with their GitHub account (OAuth with Passport). Logged-out visitors see a landing page, and logged-in users see their GitHub avatar and username in the navbar with a Logout button. Each account adopts one pet, and only the owner can take care of it. Anyone can browse the Pet Gallery and filter or sort it.
 
-[gif goes here]
+![alt text](<Git Login .gif>)
 
 ### ✅ Input Validation
 
 The app validates data before saving it. For example, a pet name must be 1–20 characters, a pet cannot buy an item it cannot afford, a pet cannot start an activity without enough energy, and a custom café item must have a price between 5 and 200 coins.
 
-[gif goes here]
+![alt text](<input Validation.gif>)
 
 ### ✅ Reset Database
 
 Users can reset the database to its default state with sample pets, shop items, and activities.
 
-[gif goes here]
+![alt text](Reset.gif)
 
 
 ## Installation Instructions
