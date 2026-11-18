@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { useApp } from '../AppContext'
 import Spinner from '../components/Spinner'
-import { itemEmoji } from '../constants'
+import { OUTFIT_LABELS } from '../constants'
+import PalLayers from '../components/PalLayers'
 
+// Clothes, by the game's outfit slots
 const FILTERS = [
   ['', 'All'],
-  ['hat', 'Hats'],
-  ['clothes', 'Clothes'],
-  ['accessory', 'Accessories'],
-  ['shoes', 'Shoes']
+  ['head', 'Head'],
+  ['top', 'Tops'],
+  ['bottom', 'Bottoms']
 ]
 
 const SORTS = [
@@ -79,10 +80,12 @@ export default function Shop() {
           const disabled = owned || short > 0 || busyId !== null
           return (
             <article key={item.id} className={`card item-card ${owned || short > 0 ? 'is-disabled' : ''}`}>
-              <div className="item-icon">{itemEmoji(item)}</div>
+              <div className="item-icon item-icon-pal">
+                <PalLayers sheetUrl={pet.sheet_url} items={[item]} label={`${pet.name} wearing ${item.name}`} />
+              </div>
               <h3>{item.name}</h3>
               <div className="item-meta">
-                <span>{item.category}</span>
+                <span>{OUTFIT_LABELS[item.category] ?? item.category}</span>
                 <strong>{item.price} coins</strong>
               </div>
               <button className="btn btn-primary" disabled={disabled} onClick={() => buy(item)}>

@@ -3,6 +3,7 @@ import { api } from '../api'
 import { useApp } from '../AppContext'
 import { MOODS } from '../constants'
 import Spinner from '../components/Spinner'
+import PalLayers from '../components/PalLayers'
 
 const SORTS = [
   ['level', 'Highest level'],
@@ -32,8 +33,8 @@ export default function Gallery() {
     <>
       <h1 className="page-title">Pet Gallery</h1>
       <div className="toolbar">
-        <select value={species} onChange={(e) => setSpecies(e.target.value)} aria-label="Filter by species">
-          <option value="">All species</option>
+        <select value={species} onChange={(e) => setSpecies(e.target.value)} aria-label="Filter by character">
+          <option value="">All characters</option>
           {speciesList.map((s) => <option key={s}>{s}</option>)}
         </select>
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort pets">
@@ -47,9 +48,11 @@ export default function Gallery() {
         <div className="card-grid">
           {pets.map((p) => (
             <article key={p.id} className="card gallery-card">
-              <img className="gallery-sprite" src={p.sprite_url} alt={`${p.name} the ${p.species}`} />
+              <span className="gallery-sprite">
+                <PalLayers sheetUrl={p.sheet_url} items={p.equipped} label={`${p.name} the ${p.species}`} />
+              </span>
               <h3>{p.name}</h3>
-              <p className="small muted">{p.species} · Level {p.level} · {MOODS[p.mood].emoji} {MOODS[p.mood].label}</p>
+              <p className="small muted">{p.species} · Level {p.level} · {MOODS[p.mood]?.emoji} {MOODS[p.mood]?.label}</p>
               <div className="owner">
                 <img src={p.avatar_url} alt="" />
                 <span className="small">{p.username}{p.city && ` · ${p.city}`}</span>

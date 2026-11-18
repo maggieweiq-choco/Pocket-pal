@@ -1,55 +1,59 @@
 import { HttpError } from './httpError.js'
-
-// How stats drift for every full hour a pet is left alone
-const HOURLY_CHANGE = { hunger: -4, energy: 6, happiness: -2, hygiene: -3 }
+import { species } from '../config/data.js'
+import { DECAY_PER_HOUR, MAX_DECAY_HOURS, LOW_STAT, HAPPY_AVERAGE, LOW_MOOD } from '../config/gameActions.js'
 
 export const XP_PER_LEVEL = 100
-export const OUTFIT_CATEGORIES = ['hat', 'clothes', 'shoes', 'accessory']
+export const STAT_KEYS = ['hunger', 'happiness', 'energy', 'hygiene']
+// Clothes categories = the game's outfit slots
+export const OUTFIT_CATEGORIES = ['head', 'top', 'bottom']
 export const EDIBLE_CATEGORIES = ['food', 'drink', 'crop', 'fish']
 
 export const clamp = (n) => Math.max(0, Math.min(100, n))
 
-export function getMood({ hunger, energy, happiness }) {
-  if (hunger < 30) return 'hungry'
-  if (energy < 25) return 'sleepy'
-  if (happiness < 30) return 'sad'
-  if (energy >= 75 && happiness >= 70) return 'energetic'
-  return 'happy'
+// Same rules as the game's GameState.mood(): the lowest stat decides, if it's low enough
+export function getMood(pet) {
+  const lowest = STAT_KEYS.reduce((low, k) => (pet[k] < pet[low] ? k : low), STAT_KEYS[0])
+  if (pet[lowest] < LOW_STAT) return LOW_MOOD[lowest]
+  const average = STAT_KEYS.reduce((sum, k) => sum + pet[k], 0) / STAT_KEYS.length
+  return average >= HAPPY_AVERAGE ? 'happy' : 'ok'
 }
 
-export const spriteUrl = (spriteId) =>
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${spriteId}.png`
+// A pet's character (config/data.js `species`); unknown names fall back to the first one
+const character = (speciesName) => species.find((s) => s.name === speciesName) ?? species[0]
+export const characterKey = (speciesName) => character(speciesName).key
 
-// Animated Black & White sprites exist for the first 649 species
-export const animatedSpriteUrl = (spriteId) =>
-  spriteId <= 649
-    ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${spriteId}.gif`
-    : spriteUrl(spriteId)
+// The character's walk sheet; frame 0 (top left, 32 x 48) is the pal facing you
+export const sheetUrl = (speciesName) => `/assets/sprites/${character(speciesName).sheet}`
+
+// Stats are stored as REAL so they can drop smoothly; everyone else sees whole numbers
+export const roundStats = (pet) => ({
+  ...pet,
+  ...Object.fromEntries(STAT_KEYS.filter((k) => pet[k] != null).map((k) => [k, Math.round(pet[k])]))
+})
 
 export const avatarUrl = (seed) =>
   `https://api.dicebear.com/9.x/pixel-art/svg?seed=${encodeURIComponent(seed)}`
 
-// Locks the pet row for the rest of the transaction and applies time-based stat changes
+// Locks the pet row for the rest of the transaction and applies the stat drop for the time
+// since the last visit (real time, game rules: DECAY_PER_HOUR, at most MAX_DECAY_HOURS at once)
 export async function lockPet(client, petId) {
   const { rows: [pet] } = await client.query('SELECT * FROM pets WHERE id = $1 FOR UPDATE', [petId])
   if (!pet) throw new HttpError(404, 'Pet not found')
 
-  const hours = Math.floor((Date.now() - new Date(pet.last_cared_at)) / 3_600_000)
+  const hours = Math.min((Date.now() - new Date(pet.last_cared_at)) / 3_600_000, MAX_DECAY_HOURS)
   if (hours <= 0) return pet
 
   const { rows: [updated] } = await client.query(
     `UPDATE pets
-     SET hunger = $2, energy = $3, happiness = $4, hygiene = $5,
-         last_cared_at = last_cared_at + make_interval(hours => $6)
+     SET hunger = $2, energy = $3, happiness = $4, hygiene = $5, last_cared_at = NOW()
      WHERE id = $1
      RETURNING *`,
     [
       petId,
-      clamp(pet.hunger + HOURLY_CHANGE.hunger * hours),
-      clamp(pet.energy + HOURLY_CHANGE.energy * hours),
-      clamp(pet.happiness + HOURLY_CHANGE.happiness * hours),
-      clamp(pet.hygiene + HOURLY_CHANGE.hygiene * hours),
-      hours
+      clamp(pet.hunger - DECAY_PER_HOUR.hunger * hours),
+      clamp(pet.energy - DECAY_PER_HOUR.energy * hours),
+      clamp(pet.happiness - DECAY_PER_HOUR.happiness * hours),
+      clamp(pet.hygiene - DECAY_PER_HOUR.hygiene * hours)
     ]
   )
   return updated
@@ -147,7 +151,7 @@ export async function getPetView(db, petId) {
   const { rows: [row] } = await db.query(
     `SELECT p.*, u.username, u.avatar_seed, u.avatar_url AS github_avatar, u.city, u.latitude, u.longitude,
        COALESCE(
-         json_agg(json_build_object('id', i.id, 'name', i.name, 'category', i.category) ORDER BY i.category)
+         json_agg(json_build_object('id', i.id, 'name', i.name, 'category', i.category, 'sprite_key', i.sprite_key) ORDER BY i.category)
            FILTER (WHERE pi.is_equipped),
          '[]'
        ) AS equipped
@@ -161,12 +165,13 @@ export async function getPetView(db, petId) {
   )
   if (!row) throw new HttpError(404, 'Pet not found')
 
-  const { username, avatar_seed, github_avatar, city, latitude, longitude, ...pet } = row
+  // game_state is only sent to the owner's game (GET /api/pets/:id/game)
+  const { username, avatar_seed, github_avatar, city, latitude, longitude, game_state, ...pet } = row
   return {
-    ...pet,
+    ...roundStats(pet),
     mood: getMood(pet),
-    sprite_url: spriteUrl(pet.sprite_id),
-    animated_sprite_url: animatedSpriteUrl(pet.sprite_id),
+    character_key: characterKey(pet.species),
+    sheet_url: sheetUrl(pet.species),
     xp_per_level: XP_PER_LEVEL,
     owner: {
       id: pet.user_id,

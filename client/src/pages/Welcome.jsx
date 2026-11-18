@@ -4,8 +4,9 @@ import { api } from '../api'
 import { useApp } from '../AppContext'
 import Spinner from '../components/Spinner'
 import Login from './Login'
+import PalLayers from '../components/PalLayers'
 
-const emptyForm = { city: '', name: '', species: 'Pikachu', personality: 'Cheerful' }
+const emptyForm = { city: '', name: '', species: 'Axolotl', personality: 'Cheerful' }
 
 export default function Welcome() {
   const { user, loadUser, pet, setPetId, setPet, notify } = useApp()
@@ -71,22 +72,22 @@ export default function Welcome() {
           </div>
         </div>
         <div className="hero-sprites" aria-hidden="true">
-          {options.species.slice(0, 4).map((s) => <img key={s.name} src={s.sprite_url} alt="" />)}
+          {options.species.slice(0, 4).map((s) => <PalLayers key={s.name} sheetUrl={s.sheet_url} />)}
         </div>
       </section>
 
       {!user.pet_id && (
         <form id="adopt" className="card" onSubmit={adopt}>
           <h2>Adopt a pet</h2>
-          <p className="muted">Every new pet gets 100 coins, a Basic Tee, and a few snacks.</p>
+          <p className="muted">Every new pet gets 100 coins, a Yellow Tee, and a few snacks in the fridge.</p>
 
           <fieldset className="form-lock" disabled={busy}>
           <fieldset className="species-picker">
-            <legend>Species</legend>
+            <legend>Character</legend>
             {options.species.map((s) => (
               <label key={s.name} className={form.species === s.name ? 'selected' : ''}>
                 <input type="radio" name="species" value={s.name} checked={form.species === s.name} onChange={update('species')} />
-                <img src={s.sprite_url} alt="" />
+                <span title={s.description}><PalLayers sheetUrl={s.sheet_url} /></span>
                 <span>{s.name}</span>
               </label>
             ))}

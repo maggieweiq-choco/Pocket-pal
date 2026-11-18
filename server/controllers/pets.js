@@ -1,9 +1,10 @@
 import { pool, withTransaction } from '../config/database.js'
-import { species, personalities, starterKit, roomOptions, defaultRoom } from '../config/data.js'
+import { species, personalities, starterKit } from '../config/data.js'
+import { GAME_ACTIONS } from '../config/gameActions.js'
 import { HttpError } from '../utils/httpError.js'
 import { getWeather, geocodeCity } from '../utils/weather.js'
 import {
-  OUTFIT_CATEGORIES, EDIBLE_CATEGORIES, getMood, spriteUrl, avatarUrl,
+  STAT_KEYS, OUTFIT_CATEGORIES, EDIBLE_CATEGORIES, getMood, characterKey, sheetUrl, avatarUrl, roundStats,
   lockPet, changeStats, logJournal, addXp, addItem, removeItem, getPetView
 } from '../utils/pets.js'
 
@@ -30,11 +31,6 @@ const parseId = (value) => {
   return id
 }
 
-async function findPetOr404(petId) {
-  const { rowCount } = await pool.query('SELECT 1 FROM pets WHERE id = $1', [petId])
-  if (!rowCount) throw new HttpError(404, 'Pet not found')
-}
-
 async function ownerWeather(db, petId) {
   const { rows: [owner] } = await db.query(
     'SELECT u.latitude, u.longitude, u.city FROM pets p JOIN users u ON u.id = p.user_id WHERE p.id = $1',
@@ -54,17 +50,23 @@ export async function listPets(req, res) {
     where = 'WHERE p.species = $1'
   }
   const { rows } = await pool.query(
-    `SELECT p.id, p.name, p.species, p.sprite_id, p.personality, p.level,
-       p.hunger, p.energy, p.happiness, p.hygiene, u.username, u.avatar_seed, u.avatar_url AS github_avatar, u.city
+    `SELECT p.id, p.name, p.species, p.personality, p.level,
+       p.hunger, p.energy, p.happiness, p.hygiene, u.username, u.avatar_seed, u.avatar_url AS github_avatar, u.city,
+       COALESCE((
+         SELECT json_agg(json_build_object('id', i.id, 'name', i.name, 'category', i.category, 'sprite_key', i.sprite_key))
+         FROM pet_items pi JOIN items i ON i.id = pi.item_id
+         WHERE pi.pet_id = p.id AND pi.is_equipped
+       ), '[]') AS equipped
      FROM pets p JOIN users u ON u.id = p.user_id
      ${where}
      ORDER BY ${sort}`,
     params
   )
   res.json(rows.map(({ avatar_seed, github_avatar, ...pet }) => ({
-    ...pet,
+    ...roundStats(pet),
     mood: getMood(pet),
-    sprite_url: spriteUrl(pet.sprite_id),
+    character_key: characterKey(pet.species),
+    sheet_url: sheetUrl(pet.species),
     avatar_url: github_avatar ?? avatarUrl(avatar_seed)
   })))
 }
@@ -72,19 +74,17 @@ export async function listPets(req, res) {
 // GET /api/pets/options
 export function getOptions(req, res) {
   res.json({
-    species: species.map((s) => ({ ...s, sprite_url: spriteUrl(s.sprite_id) })),
-    personalities,
-    room: roomOptions
+    species: species.map(({ sheet, ...s }) => ({ ...s, sheet_url: sheetUrl(s.name) })),
+    personalities
   })
 }
 
-// POST /api/pets — creates the owner, the pet, and its starter kit
 // POST /api/pets — the logged-in user adopts their (one) pet
 export async function adoptPet(req, res) {
   const { city } = req.body
   const name = validatePetFields(req.body)
   const chosen = species.find((s) => s.name === req.body.species)
-  if (!chosen) throw new HttpError(400, 'Please choose a species')
+  if (!chosen) throw new HttpError(400, 'Please choose a character')
   if (req.user.pet_id) throw new HttpError(409, 'You already have a pet! Release it first to adopt a new one.')
 
   let place = null
@@ -102,12 +102,10 @@ export async function adoptPet(req, res) {
       )
     }
     const { rows: [pet] } = await client.query(
-      `INSERT INTO pets (user_id, name, species, sprite_id, personality, coins)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-      [user.id, name, chosen.name, chosen.sprite_id, req.body.personality, starterKit.coins]
+      `INSERT INTO pets (user_id, name, species, personality, coins)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [user.id, name, chosen.name, req.body.personality, starterKit.coins]
     )
-
-    await client.query('INSERT INTO rooms (pet_id) VALUES ($1)', [pet.id])
 
     for (const [itemName, quantity, isEquipped = false] of starterKit.items) {
       await client.query(
@@ -165,43 +163,6 @@ export async function releasePet(req, res) {
 // GET /api/pets/:id/weather
 export async function petWeather(req, res) {
   res.json(await ownerWeather(pool, parseId(req.params.id)))
-}
-
-// GET /api/pets/:id/room — creates the default room if the pet doesn't have one yet
-export async function getRoom(req, res) {
-  const id = parseId(req.params.id)
-  await findPetOr404(id)
-  const { rows: [room] } = await pool.query(
-    `INSERT INTO rooms (pet_id, wall_color, wallpaper, floor) VALUES ($1, $2, $3, $4)
-     ON CONFLICT (pet_id) DO UPDATE SET pet_id = EXCLUDED.pet_id
-     RETURNING *`,
-    [id, defaultRoom.wall_color, defaultRoom.wallpaper, defaultRoom.floor]
-  )
-  res.json(room)
-}
-
-// PATCH /api/pets/:id/room { wall_color, wallpaper, floor }
-export async function updateRoom(req, res) {
-  const id = parseId(req.params.id)
-  await findPetOr404(id)
-  const wallColor = String(req.body.wall_color ?? '').toLowerCase()
-  if (!/^#[0-9a-f]{6}$/.test(wallColor)) throw new HttpError(400, 'Wall color must look like #ffe3d3')
-  if (!roomOptions.wallpapers.includes(req.body.wallpaper)) {
-    throw new HttpError(400, `Wallpaper must be one of: ${roomOptions.wallpapers.join(', ')}`)
-  }
-  if (!roomOptions.floors.includes(req.body.floor)) {
-    throw new HttpError(400, `Floor must be one of: ${roomOptions.floors.join(', ')}`)
-  }
-
-  const { rows: [room] } = await pool.query(
-    `INSERT INTO rooms (pet_id, wall_color, wallpaper, floor) VALUES ($1, $2, $3, $4)
-     ON CONFLICT (pet_id) DO UPDATE
-       SET wall_color = EXCLUDED.wall_color, wallpaper = EXCLUDED.wallpaper,
-           floor = EXCLUDED.floor, updated_at = NOW()
-     RETURNING *`,
-    [id, wallColor, req.body.wallpaper, req.body.floor]
-  )
-  res.json(room)
 }
 
 // GET /api/pets/:id/inventory
@@ -285,7 +246,7 @@ export async function doActivity(req, res) {
   res.json(result)
 }
 
-// POST /api/pets/:id/buy { item_id } — café items are used right away, shop items go to the wardrobe
+// POST /api/pets/:id/buy { item_id } — café food goes into the fridge (storage), shop clothes into the wardrobe
 export async function buyItem(req, res) {
   const id = parseId(req.params.id)
   const itemId = parseId(req.body.item_id)
@@ -298,37 +259,27 @@ export async function buyItem(req, res) {
       throw new HttpError(400, `Not enough coins! ${item.name} costs ${item.price} but ${pet.name} has ${pet.coins}.`)
     }
 
-    let message
-    if (item.sold_at === 'cafe') {
-      await changeStats(client, id, {
-        coins: -item.price,
-        hunger: item.hunger_effect,
-        energy: item.energy_effect,
-        happiness: item.happiness_effect
-      })
-      message = `${pet.name} enjoyed the ${item.name}! -${item.price} coins`
-    } else {
+    const cafe = item.sold_at === 'cafe'
+    if (!cafe) {
+      // Clothes: one of each
       const { rowCount } = await client.query(
         'SELECT 1 FROM pet_items WHERE pet_id = $1 AND item_id = $2', [id, itemId]
       )
       if (rowCount) throw new HttpError(400, `${pet.name} already owns ${item.name}`)
-      await changeStats(client, id, { coins: -item.price })
-      await addItem(client, id, itemId)
-      message = `Bought ${item.name}! -${item.price} coins`
     }
+    await changeStats(client, id, { coins: -item.price })
+    await addItem(client, id, itemId)
 
     await logJournal(client, {
       pet_id: id,
       item_id: itemId,
       action_type: 'buy',
-      description: item.sold_at === 'cafe' ? `Had ${item.name} at the Café` : `Bought ${item.name} at the Shop`,
-      coins_change: -item.price,
-      ...(item.sold_at === 'cafe' && {
-        hunger_change: item.hunger_effect,
-        energy_change: item.energy_effect,
-        happiness_change: item.happiness_effect
-      })
+      description: cafe ? `Bought ${item.name} at the Café` : `Bought ${item.name} at the Shop`,
+      coins_change: -item.price
     })
+    const message = cafe
+      ? `${item.name} is in the fridge! -${item.price} coins`
+      : `Bought ${item.name}! -${item.price} coins`
     return { pet: await getPetView(client, id), message }
   })
   res.json(result)
@@ -461,46 +412,59 @@ export async function listenTogether(req, res) {
   res.json(result)
 }
 
-// Furniture in the pet's house that changes its stats when clicked (rooms from the Pocket Pal build plan).
-// The fridge, closet and front door use existing features instead (eat an item, wardrobe, go out).
-const HOME_SPOTS = {
-  stove: { stats: { hunger: 20, energy: -5 }, description: 'Cooked a warm meal', message: (n) => `${n} cooked a warm meal 🍳 +20 hunger` },
-  tv: { stats: { happiness: 15, energy: 5 }, description: 'Watched TV on the sofa', message: (n) => `${n} watched cartoons on the sofa 📺 +15 happiness, +5 energy` },
-  book: { stats: { happiness: 10, energy: 10 }, description: 'Read a book on the sofa', message: (n) => `${n} read a story book 📖 +10 happiness, +10 energy` },
-  bed: { stats: { energy: 30, hunger: -5 }, description: 'Took a nap in bed', message: (n) => `${n} had a cozy nap 💤 +30 energy` },
-  sink: { stats: { hygiene: 10 }, description: 'Washed up at the sink', message: (n) => `${n} washed their face and paws 🫧 +10 hygiene` },
-  toilet: { stats: { hygiene: 15 }, description: 'Used the toilet', message: (n) => `${n} used the toilet 🚽 +15 hygiene` },
-  shower: { stats: { hygiene: 40, energy: -5 }, description: 'Took a shower', message: (n) => `${n} is squeaky clean 🚿 +40 hygiene` }
-}
-const HOME_COOLDOWN_MINUTES = 10
+// ── The Pocket Pal game (client/src/game) ─────────────────────────────
 
-// POST /api/pets/:id/home/:spot — use a piece of furniture, once every 10 minutes each
-export async function useHomeSpot(req, res) {
+// GET /api/pets/:id/game — everything the game needs to start: the pet + the game's own save data
+export async function getGame(req, res) {
   const id = parseId(req.params.id)
-  const spot = HOME_SPOTS[req.params.spot]
-  if (!spot) throw new HttpError(404, 'There is nothing like that in the room')
-
   const result = await withTransaction(async (client) => {
-    const pet = await lockPet(client, id)
-    const { rowCount } = await client.query(
-      `SELECT 1 FROM journal_entries
-       WHERE pet_id = $1 AND action_type = 'home' AND description = $2
-         AND created_at > NOW() - make_interval(mins => $3)`,
-      [id, spot.description, HOME_COOLDOWN_MINUTES]
-    )
-    if (rowCount) throw new HttpError(400, `${pet.name} just did that. Try again in a few minutes!`)
-
-    await changeStats(client, id, spot.stats)
-    await logJournal(client, {
-      pet_id: id,
-      action_type: 'home',
-      description: spot.description,
-      hunger_change: spot.stats.hunger ?? 0,
-      energy_change: spot.stats.energy ?? 0,
-      happiness_change: spot.stats.happiness ?? 0,
-      hygiene_change: spot.stats.hygiene ?? 0
-    })
-    return { pet: await getPetView(client, id), message: spot.message(pet.name) }
+    const { game_state: save } = await lockPet(client, id)
+    return { pet: await getPetView(client, id), save }
   })
   res.json(result)
+}
+
+// POST /api/pets/:id/game/actions { source, effects } — the pal used something in the house
+// or finished a mini game. Only sources in GAME_ACTIONS count, and every effect is clamped to its range.
+export async function gameAction(req, res) {
+  const id = parseId(req.params.id)
+  const limits = GAME_ACTIONS[req.body.source]
+  if (!limits) throw new HttpError(400, `Unknown game action "${req.body.source}"`)
+
+  const effects = {}
+  for (const stat of STAT_KEYS) {
+    const value = Number(req.body.effects?.[stat] ?? 0)
+    if (!limits[stat] || !Number.isFinite(value) || value === 0) continue
+    const [min, max] = limits[stat]
+    effects[stat] = Math.round(Math.max(min, Math.min(max, value)))
+  }
+
+  const pet = await withTransaction(async (client) => {
+    await lockPet(client, id)
+    await changeStats(client, id, effects)
+    await logJournal(client, {
+      pet_id: id,
+      action_type: 'game',
+      description: `Game: ${req.body.source}`,
+      hunger_change: effects.hunger ?? 0,
+      energy_change: effects.energy ?? 0,
+      happiness_change: effects.happiness ?? 0,
+      hygiene_change: effects.hygiene ?? 0
+    })
+    return getPetView(client, id)
+  })
+  res.json({ pet, effects })
+}
+
+// PUT /api/pets/:id/game/save { save } — game-only data (garden, diary, aquarium, room).
+// Stats, coins and clothes are NOT taken from here; they only change through the endpoints above.
+const MAX_SAVE_CHARS = 100_000
+export async function saveGame(req, res) {
+  const id = parseId(req.params.id)
+  const { save } = req.body ?? {}
+  if (!save || typeof save !== 'object' || Array.isArray(save)) throw new HttpError(400, 'save must be an object')
+  const json = JSON.stringify(save)
+  if (json.length > MAX_SAVE_CHARS) throw new HttpError(413, 'The game save is too big')
+  await pool.query('UPDATE pets SET game_state = $2 WHERE id = $1', [id, json])
+  res.status(204).end()
 }

@@ -45,6 +45,8 @@ database relationships and data validation.
 
 Frontend: React, Vite, React Router, HTML, and CSS
 
+Game: Phaser 4 and TypeScript (the Pocket Pal house, shown inside the pet page)
+
 Backend: Node.js, Express, and PostgreSQL
 
 External APIs:
@@ -52,16 +54,15 @@ External APIs:
 - [Open-Meteo](https://open-meteo.com/) – real-time weather (free, no API key)
 - [Spotify Web API](https://developer.spotify.com/documentation/web-api) – mood-based playlists and playback
 - [DiceBear](https://www.dicebear.com/) – generated pixel-art avatars for pet owners
-- [PokeAPI](https://pokeapi.co/) – sprites used for pet species and evolution stages
 - [Cloudinary](https://cloudinary.com/) – cloud storage for photos users upload for café items
 
 ## Features
 
 ### ✅ Adopt and Manage a Pet
 
-Users adopt a pet by choosing a species and giving it a name and personality.
+Users adopt a pet by choosing a character (an axolotl, bunny, cat, or dog, all drawn by our team) and giving it a name and personality. The pet looks like its character everywhere: in the game, the gallery, the shop, and the wardrobe.
 
-- **Starter kit:** every new pet automatically gets 100 coins, a Basic Tee, and a few snacks.
+- **Starter kit:** every new pet automatically gets 100 coins, a Yellow Tee, and a few snacks in the fridge.
 - Users can rename their pet or change its personality.
 - Users can release (delete) their pet. A confirmation modal appears first to prevent accidents.
 
@@ -69,11 +70,12 @@ Users adopt a pet by choosing a species and giving it a name and personality.
 
 ### ✅ Your Pet's House
 
-The pet lives in a pixel-art house with three rooms: a living room & kitchen, a bedroom, and a bathroom. A game-style HUD shows the pet's hunger, energy, happiness, and **hygiene**, plus its level, coins, and mood.
+The pet lives in the Pocket Pal game, a 2.5D pixel-art house (living room & kitchen, bedroom, bathroom, and garden) built with Phaser and shown right on the pet page. The page above it shows the pet's level, coins, mood, and its hunger, energy, happiness, and **hygiene**.
 
-- Clicking furniture walks the pet over and changes its stats: the fridge and stove fill hunger, the TV and sofa fill happiness, the bed restores energy, and the sink, toilet, and shower fill hygiene.
-- Stats slowly drop over time, even while the user is away, so users come back to care for their pet.
-- The front door leads to Go Out, and the closet opens the Wardrobe.
+- Click to walk (or use WASD). Clicking furniture walks the pet over and changes its stats: the sofa, TV and bookshelf fill happiness, the bed restores energy, and the toilet and shower fill hygiene.
+- Mini games: cook a burger at the stove, wash the dishes, wash your hands, go fishing, care for garden plants, and watch the sky.
+- The fridge holds the food bought at the café. The closet holds the clothes bought at the shop.
+- Everything is saved on the server: every stat change goes through the API, which checks it, and stats drop in real time, even while the user is away.
 
 ![alt text](<pet's house.gif>)
 
@@ -88,7 +90,7 @@ Users send their pet out to farm, fish, or work a part-time job. Each activity c
 
 ### ✅ Café and Custom Menu Items
 
-Users spend coins at the café on drinks and snacks that restore energy, hunger, or happiness. Stats and coins update right away on the same page.
+Users spend coins at the café on drinks and snacks that restore energy, hunger, or happiness. Food goes into the fridge in the pet's house, where the pet can eat it later.
 
 - Users can create their own menu items, such as "Matcha Cake: +20 energy for 30 coins", and edit or delete the items they created.
 - Users can upload a photo for their custom item. The photo is stored on Cloudinary and shown on the menu card.
@@ -97,16 +99,16 @@ Users spend coins at the café on drinks and snacks that restore energy, hunger,
 
 ### ✅ Shop and Wardrobe
 
-Users buy outfits and accessories with their coins. Items the pet cannot afford are disabled.
+Users buy clothes with their coins: hats and bows, tops, and bottoms. Every item is shown on the pet with the game's sprites. Items the pet cannot afford are disabled.
 
-- Users can filter shop items by category and sort them by price or name.
-- The wardrobe shows everything the pet owns with quantities. Users can equip or unequip outfits, use food, and sell items (with a confirmation modal).
+- Users can filter shop items by slot (head, top, bottom) and sort them by price or name.
+- The wardrobe shows everything the pet owns with quantities. Users can equip or unequip outfits, eat food, and sell items (with a confirmation modal). Outfits can also be changed in the closet inside the game.
 
 ![alt text](shop&wardrobe.gif)
 
 ### ✅ Mood Music with Spotify
 
-The pet's home plays a Spotify playlist that matches its current mood, such as an upbeat playlist when the pet is happy or a calm playlist when it is sleepy. Users can play it right on the page, or click the radio in the bedroom. Listening together gives the pet +5 happiness (once every 30 minutes).
+The pet's home plays a Spotify playlist that matches its current mood, such as an upbeat playlist when the pet is happy or a calm playlist when it is tired. Users can play it right on the page. Listening together gives the pet +5 happiness (once every 30 minutes).
 
 ![alt text](<Mood Music.gif>)
 
@@ -128,6 +130,21 @@ Users can reset the database to its default state with sample pets, shop items, 
 
 ![alt text](Reset.gif)
 
+
+## Project Structure
+
+```
+client/              React website + the Pocket Pal game (one Vite project, two pages)
+  index.html         the website
+  game.html          the game page, shown in an iframe on the pet page
+  src/               React pages and components
+  src/game/          the Phaser game (TypeScript); src/game/CLAUDE.md explains it
+  public/assets/     game sprites; the website draws the pets from the same walk sheets
+server/              Express API + PostgreSQL
+  config/            schema and sample data (reset.js, data.js), game rules (gameActions.js)
+  controllers/       route handlers; the game uses /api/pets/:id/game*
+docs/game/           game art guides, axolotl designs, mockups, art tools
+```
 
 ## Installation Instructions
 
@@ -160,7 +177,7 @@ You need Node.js 20+ and a PostgreSQL database (local or on Render).
    npm run dev
    ```
 
-6. Open http://localhost:5173. The frontend always uses port 5173 (GitHub sends you back there after login), so stop any other app using that port first.
+6. Open http://localhost:5173 and go to your pet: the game runs on the pet page. The frontend always uses port 5173 (GitHub sends you back there after login), so stop any other app using that port first.
 
 ### Deploying on Render
 

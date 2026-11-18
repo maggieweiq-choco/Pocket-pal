@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { useApp } from '../AppContext'
 import Spinner from '../components/Spinner'
-import { OUTFIT_CATEGORIES, effectChips, itemEmoji } from '../constants'
+import { OUTFIT_CATEGORIES, OUTFIT_LABELS, effectChips, itemEmoji } from '../constants'
 import { ConfirmModal } from '../components/Modal'
 import PetSprite from '../components/PetSprite'
+import PalLayers from '../components/PalLayers'
 
 const TABS = [
   ['outfits', 'Outfits', (i) => OUTFIT_CATEGORIES.includes(i.category)],
-  ['food', 'Food & Drinks', (i) => i.category === 'food' || i.category === 'drink'],
+  ['food', 'Fridge', (i) => i.category === 'food' || i.category === 'drink'],
   ['harvest', 'Crops & Fish', (i) => i.category === 'crop' || i.category === 'fish']
 ]
 
@@ -88,9 +89,14 @@ export default function Wardrobe() {
               <tbody>
                 {rows.map((item) => (
                   <tr key={item.id}>
-                    <td className="inv-icon">{itemEmoji(item)}</td>
+                    <td className="inv-icon">
+                      {tab === 'outfits'
+                        ? <PalLayers sheetUrl={pet.sheet_url} items={[item]} />
+                        : itemEmoji(item)}
+                    </td>
                     <td>
                       <strong>{item.name}</strong>
+                      {tab === 'outfits' && <span className="small muted"> · {OUTFIT_LABELS[item.category]}</span>}
                       {item.is_equipped && <em className="small muted"> Equipped</em>}
                       {tab !== 'outfits' && <div className="small muted">{effectChips(item).join(' · ')}</div>}
                     </td>

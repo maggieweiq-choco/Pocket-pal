@@ -6,13 +6,14 @@ import {
   isSpotifyConfigured, authorizeUrl, exchangeCode, saveTokens, getAccessToken, spotifyRequest
 } from '../utils/spotify.js'
 
-// Search terms used to find a playlist for each mood
+// Search terms used to find a playlist for each mood (the game's moods, see getMood in utils/pets.js)
 const MOOD_QUERIES = {
   happy: 'happy feel good',
-  energetic: 'workout energy',
-  sleepy: 'sleep calm piano',
+  ok: 'chill hits',
+  tired: 'sleep calm piano',
   hungry: 'cooking jazz',
-  sad: 'sad songs'
+  sad: 'sad songs',
+  dirty: 'songs to sing in the shower'
 }
 
 // OAuth state → pet id, so the callback knows whose tokens these are (and to block forged callbacks)

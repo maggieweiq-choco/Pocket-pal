@@ -116,7 +116,7 @@ export default function Cafe() {
         <h1 className="page-title">Café</h1>
         <button className="btn btn-primary" disabled={editing !== null} onClick={() => openEditor('new')}>+ Create a menu item</button>
       </div>
-      <p className="muted">Treats are enjoyed right away. Energy {pet.energy} · Hunger {pet.hunger} · Happiness {pet.happiness}</p>
+      <p className="muted">Food you buy goes into the fridge. Click the fridge in {pet.name}&rsquo;s house to eat it. Energy {pet.energy} · Hunger {pet.hunger} · Happiness {pet.happiness}</p>
 
       {menu === null && <Spinner label="Loading the menu…" />}
       <div className="card-grid">

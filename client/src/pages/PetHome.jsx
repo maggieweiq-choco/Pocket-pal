@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
 import { useWorld } from '../hooks'
-import { EDIBLE_CATEGORIES, MOODS, WEATHER, effectChips, itemEmoji, weatherEffect } from '../constants'
-import Room from '../components/Room'
+import { EDIBLE_CATEGORIES, MOODS, WEATHER, effectChips, itemEmoji, weatherEffect, wornItems } from '../constants'
+import GameFrame, { sendToGame } from '../components/GameFrame'
+import PalLayers from '../components/PalLayers'
 import StatBar from '../components/StatBar'
 import Modal, { ConfirmModal } from '../components/Modal'
 
@@ -21,7 +22,7 @@ export default function PetHome() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [listening, setListening] = useState(false)
-  const [usingSpot, setUsingSpot] = useState(false)
+  const gameRef = useRef(null)
 
   useEffect(() => {
     api.get(`/playlists/${pet.mood}`).then(setPlaylist).catch(() => setPlaylist(null))
@@ -80,37 +81,26 @@ export default function PetHome() {
     }
   }
 
-  // Clicking furniture in the room
-  async function useFurniture(key) {
-    if (key === 'closet') return navigate('wardrobe')
-    if (key === 'door') return navigate('explore')
-    if (key === 'radio') {
-      setPlaying(true)
-      return listenTogether()
-    }
-    if (key === 'fridge') return openFridge()
-    setUsingSpot(true)
-    try {
-      const { pet: updated, message } = await api.post(`/pets/${pet.id}/home/${key}`)
-      setPet(updated)
-      notify(message)
-    } catch (err) {
-      notify(err.message, 'error')
-    } finally {
-      setUsingSpot(false)
-    }
+  // The game asks for a website screen (the fridge for now)
+  function openFromGame(page) {
+    if (page === 'fridge') openFridge()
+    else sendToGame(gameRef.current, { type: 'closed' })
   }
 
+  function closeModal() {
+    if (modal === 'fridge') sendToGame(gameRef.current, { type: 'closed' })
+    setModal(null)
+  }
+
+  // The fridge holds the food the pet owns (bought at the café, or from farming and fishing)
   async function openFridge() {
-    setUsingSpot(true)
     try {
       const items = await api.get(`/pets/${pet.id}/inventory`)
       setFridge(items.filter((item) => EDIBLE_CATEGORIES.includes(item.category)))
       setModal('fridge')
     } catch (err) {
       notify(err.message, 'error')
-    } finally {
-      setUsingSpot(false)
+      sendToGame(gameRef.current, { type: 'closed' })
     }
   }
 
@@ -119,8 +109,9 @@ export default function PetHome() {
     try {
       const { pet: updated, message } = await api.post(`/pets/${pet.id}/items/${item.id}/use`)
       setPet(updated)
+      sendToGame(gameRef.current, { type: 'pet', pet: updated })
       notify(message)
-      setModal(null)
+      closeModal()
     } catch (err) {
       notify(err.message, 'error')
     } finally {
@@ -138,7 +129,7 @@ export default function PetHome() {
     <>
       <section className="home-hud">
         <div className="hud-pet">
-          <img className="hud-avatar" src={pet.sprite_url} alt="" />
+          <span className="hud-avatar"><PalLayers sheetUrl={pet.sheet_url} items={wornItems(pet)} /></span>
           <div>
             <h1 className="hud-name">{pet.name}</h1>
             <p className="hud-meta">
@@ -160,7 +151,7 @@ export default function PetHome() {
         <StatBar label="⭐ XP" value={pet.xp} max={pet.xp_per_level} kind="xp" />
       </section>
 
-      <Room pet={pet} weather={weather} onUse={useFurniture} busy={usingSpot || listening || busy} />
+      <GameFrame petId={pet.id} frameRef={gameRef} onPet={setPet} onOpen={openFromGame} />
 
       <div className="home-row">
         <section className="card card-compact">
@@ -240,7 +231,7 @@ export default function PetHome() {
         </Modal>
       )}
       {modal === 'fridge' && (
-        <Modal title="🧊 Fridge" onClose={() => setModal(null)}>
+        <Modal title="🧊 Fridge" onClose={closeModal}>
           {fridge.length ? (
             <ul className="fridge-list">
               {fridge.map((item) => (
@@ -259,7 +250,7 @@ export default function PetHome() {
           )}
           <div className="modal-actions">
             <Link className="btn" to="cafe">Go to Café</Link>
-            <button className="btn" disabled={busy} onClick={() => setModal(null)}>Close</button>
+            <button className="btn" disabled={busy} onClick={closeModal}>Close</button>
           </div>
         </Modal>
       )}

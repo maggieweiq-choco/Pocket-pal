@@ -1,3 +1,4 @@
+// Food keeps its emoji. Clothes are drawn with the game's sprites (see PalLayers).
 const ITEM_EMOJI = {
   'Iced Latte': '🧋',
   'Hot Cocoa': '☕',
@@ -6,15 +7,6 @@ const ITEM_EMOJI = {
   Onigiri: '🍙',
   Pancakes: '🥞',
   'Strawberry Cake': '🍰',
-  'Basic Tee': '👕',
-  Scarf: '🧣',
-  'Bunny Ears': '🐰',
-  'Straw Hat': '👒',
-  'Rain Boots': '🥾',
-  Overalls: '👖',
-  'Cozy Sweater': '🧶',
-  'Star Sunglasses': '🕶️',
-  'Golden Crown': '👑',
   Carrot: '🥕',
   Fish: '🐟'
 }
@@ -22,24 +14,27 @@ const ITEM_EMOJI = {
 const CATEGORY_EMOJI = {
   food: '🍽️',
   drink: '🥤',
-  hat: '🎩',
-  clothes: '👕',
-  shoes: '👟',
-  accessory: '💍',
   crop: '🌾',
   fish: '🐟'
 }
 
-export const OUTFIT_CATEGORIES = ['hat', 'clothes', 'shoes', 'accessory']
+// Clothes categories = the game's outfit slots (one worn item per slot)
+export const OUTFIT_CATEGORIES = ['head', 'top', 'bottom']
+export const OUTFIT_LABELS = { head: 'Head', top: 'Top', bottom: 'Bottom' }
 export const EDIBLE_CATEGORIES = ['food', 'drink', 'crop', 'fish']
 
-// One worn item per slot (hat, clothes, shoes, accessory)
-export const wornItems = (pet) =>
-  Object.values(Object.fromEntries((pet.equipped ?? []).map((item) => [item.category, item])))
+// Draw order on the pal, lowest first: pants → shirt → skirt → bow/hat (same as src/game/data/outfits.ts)
+const OUTFIT_LAYER = { pants_denim: 1, shirt_stripes: 2, shirt_yellow: 2, skirt_mint: 3, bow_red: 4, hat_sun: 4 }
+const SLOT_LAYER = { bottom: 1, top: 2, head: 4 }
+export const outfitLayer = (item) => OUTFIT_LAYER[item.sprite_key] ?? SLOT_LAYER[item.category] ?? 0
 
-// CSS classes that place a worn item on the pet's body, e.g. "outfit outfit-accessory outfit-star-sunglasses"
-export const outfitClass = (item) =>
-  `outfit outfit-${item.category} outfit-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+export const isOutfit = (item) => OUTFIT_CATEGORIES.includes(item.category) && Boolean(item.sprite_key)
+
+// The worn clothes, in drawing order
+export const wornItems = (pet) => (pet.equipped ?? []).filter(isOutfit).sort((a, b) => outfitLayer(a) - outfitLayer(b))
+
+// An outfit's walk sheet (the same one the game uses; it fits every character)
+export const outfitSheet = (spriteKey) => `/assets/sprites/outfit_${spriteKey}_walk.png`
 
 export const itemEmoji = (item) => ITEM_EMOJI[item.name] ?? CATEGORY_EMOJI[item.category] ?? '📦'
 
@@ -51,12 +46,14 @@ export const WEATHER = {
   storm: { emoji: '⛈️', label: 'Stormy' }
 }
 
+// Same moods as the game (server/utils/pets.js getMood)
 export const MOODS = {
   happy: { emoji: '😊', label: 'Happy' },
-  energetic: { emoji: '⚡', label: 'Energetic' },
-  sleepy: { emoji: '😴', label: 'Sleepy' },
+  ok: { emoji: '🙂', label: 'Okay' },
   hungry: { emoji: '🍽️', label: 'Hungry' },
-  sad: { emoji: '🥺', label: 'Sad' }
+  tired: { emoji: '😴', label: 'Tired' },
+  sad: { emoji: '🥺', label: 'Sad' },
+  dirty: { emoji: '🫧', label: 'Needs a wash' }
 }
 
 export const ACTIVITY_SCENES = { farm: '🌱', fish: '🎣', work: '🥐', picnic: '🧺' }
