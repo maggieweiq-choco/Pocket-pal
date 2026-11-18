@@ -61,6 +61,7 @@ if (fs.existsSync(clientDist)) {
 }
 
 app.use((error, req, res, next) => {
+  if (error.type === 'entity.too.large') return res.status(413).json({ error: 'That photo is too big (max 5 MB)' })
   if (error.status) return res.status(error.status).json({ error: error.message })
   if (error.code === '23505') return res.status(409).json({ error: 'That name is already taken' })
   if (error.code === '23514') return res.status(400).json({ error: 'That change would break a game rule' })

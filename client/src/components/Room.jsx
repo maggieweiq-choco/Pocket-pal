@@ -141,7 +141,7 @@ const isNight = () => {
 }
 const pct = (value, total) => `${(value / total) * 100}%`
 
-export default function Room({ pet, weather, onUse, initialRoom = 'living' }) {
+export default function Room({ pet, weather, onUse, busy = false, initialRoom = 'living' }) {
   const [roomKey, setRoomKey] = useState(initialRoom)
   const [x, setX] = useState(50)
   const [facingRight, setFacingRight] = useState(false)
@@ -202,6 +202,7 @@ export default function Room({ pet, weather, onUse, initialRoom = 'living' }) {
             role="tab"
             aria-selected={r.key === roomKey}
             className={`room-tab ${r.key === roomKey ? 'active' : ''}`}
+            disabled={r.key === roomKey}
             onClick={() => setRoomKey(r.key)}
           >
             <span aria-hidden="true">{r.icon}</span> {r.label}
@@ -270,6 +271,7 @@ export default function Room({ pet, weather, onUse, initialRoom = 'living' }) {
               key={item.key}
               type="button"
               className="furniture"
+              disabled={busy}
               style={{ left: pct(item.x, W), top: pct(BASE_Y - h, H), width: pct(w, W), height: pct(h, H) }}
               onClick={() => useItem(item)}
               aria-label={`${item.label}: ${item.hint}`}
@@ -286,6 +288,7 @@ export default function Room({ pet, weather, onUse, initialRoom = 'living' }) {
           type="button"
           className={`room-pet mood-${pet.mood} ${hopping ? 'is-hopping' : ''}`}
           style={{ left: `${x}%` }}
+          disabled={hopping}
           onClick={petThePet}
           onAnimationEnd={(e) => e.animationName === 'hop' && setHopping(false)}
           aria-label={`Pet ${pet.name}`}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { useApp } from '../AppContext'
+import Spinner from '../components/Spinner'
 import { OUTFIT_CATEGORIES, effectChips, itemEmoji } from '../constants'
 import { ConfirmModal } from '../components/Modal'
 import PetSprite from '../components/PetSprite'
@@ -13,13 +14,13 @@ const TABS = [
 
 export default function Wardrobe() {
   const { pet, setPet, notify } = useApp()
-  const [inventory, setInventory] = useState([])
+  const [inventory, setInventory] = useState(null)
   const [tab, setTab] = useState('outfits')
   const [selling, setSelling] = useState(null)
   const [busy, setBusy] = useState(false)
 
   const loadInventory = useCallback(
-    () => api.get(`/pets/${pet.id}/inventory`).then(setInventory).catch((err) => notify(err.message, 'error')),
+    () => api.get(`/pets/${pet.id}/inventory`).then(setInventory).catch((err) => { setInventory((current) => current ?? []); notify(err.message, 'error') }),
     [pet.id, notify]
   )
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function Wardrobe() {
   }
 
   const [, , matchesTab] = TABS.find(([key]) => key === tab)
-  const rows = inventory.filter(matchesTab)
+  const rows = (inventory ?? []).filter(matchesTab)
 
   return (
     <>
@@ -71,13 +72,15 @@ export default function Wardrobe() {
         <section className="card">
           <div className="chips">
             {TABS.map(([key, label, match]) => (
-              <button key={key} className={`chip-btn ${tab === key ? 'active' : ''}`} onClick={() => setTab(key)}>
-                {label} ({inventory.filter(match).length})
+              <button key={key} className={`chip-btn ${tab === key ? 'active' : ''}`} disabled={tab === key} onClick={() => setTab(key)}>
+                {label} ({(inventory ?? []).filter(match).length})
               </button>
             ))}
           </div>
 
-          {rows.length ? (
+          {inventory === null ? (
+            <Spinner inline label="Loading your items…" />
+          ) : rows.length ? (
             <table className="inventory">
               <thead>
                 <tr><th /><th>Item</th><th>Qty</th><th>Actions</th></tr>

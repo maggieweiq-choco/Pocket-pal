@@ -25,7 +25,7 @@ export function ConfirmModal({ title, message, confirmLabel, onConfirm, onClose,
       onClose={onClose}
       actions={
         <>
-          <button className="btn" onClick={onClose}>Cancel</button>
+          <button className="btn" onClick={onClose} disabled={busy}>Cancel</button>
           <button className="btn btn-primary" onClick={onConfirm} disabled={busy}>{confirmLabel}</button>
         </>
       }

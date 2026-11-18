@@ -53,6 +53,7 @@ External APIs:
 - [Spotify Web API](https://developer.spotify.com/documentation/web-api) – mood-based playlists and playback
 - [DiceBear](https://www.dicebear.com/) – generated pixel-art avatars for pet owners
 - [PokeAPI](https://pokeapi.co/) – sprites used for pet species and evolution stages
+- [Cloudinary](https://cloudinary.com/) – cloud storage for photos users upload for café items
 
 ## Features
 
@@ -90,6 +91,7 @@ Users send their pet out to farm, fish, or work a part-time job. Each activity c
 Users spend coins at the café on drinks and snacks that restore energy, hunger, or happiness. Stats and coins update right away on the same page.
 
 - Users can create their own menu items, such as "Matcha Cake: +20 energy for 30 coins", and edit or delete the items they created.
+- Users can upload a photo for their custom item. The photo is stored on Cloudinary and shown on the menu card.
 
 ![alt text](<cafe&costom menu.gif>)
 

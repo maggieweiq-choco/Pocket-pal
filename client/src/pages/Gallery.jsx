@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { useApp } from '../AppContext'
 import { MOODS } from '../constants'
+import Spinner from '../components/Spinner'
 
 const SORTS = [
   ['level', 'Highest level'],
@@ -11,7 +12,7 @@ const SORTS = [
 
 export default function Gallery() {
   const { petId, notify } = useApp()
-  const [pets, setPets] = useState([])
+  const [pets, setPets] = useState(null)
   const [speciesList, setSpeciesList] = useState([])
   const [species, setSpecies] = useState('')
   const [sort, setSort] = useState('level')
@@ -23,7 +24,8 @@ export default function Gallery() {
   useEffect(() => {
     const params = new URLSearchParams({ sort })
     if (species) params.set('species', species)
-    api.get(`/pets?${params}`).then(setPets).catch((err) => notify(err.message, 'error'))
+    setPets(null)
+    api.get(`/pets?${params}`).then(setPets).catch((err) => { setPets([]); notify(err.message, 'error') })
   }, [species, sort, notify])
 
   return (
@@ -39,7 +41,9 @@ export default function Gallery() {
         </select>
       </div>
 
-      {pets.length ? (
+      {pets === null ? (
+        <Spinner label="Loading pets…" />
+      ) : pets.length ? (
         <div className="card-grid">
           {pets.map((p) => (
             <article key={p.id} className="card gallery-card">

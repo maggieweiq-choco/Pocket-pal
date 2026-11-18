@@ -20,6 +20,8 @@ export default function PetHome() {
   const [editForm, setEditForm] = useState({ name: pet.name, personality: pet.personality })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [listening, setListening] = useState(false)
+  const [usingSpot, setUsingSpot] = useState(false)
 
   useEffect(() => {
     api.get(`/playlists/${pet.mood}`).then(setPlaylist).catch(() => setPlaylist(null))
@@ -66,12 +68,15 @@ export default function PetHome() {
   }
 
   async function listenTogether() {
+    setListening(true)
     try {
       const { pet: updated, message } = await api.post(`/pets/${pet.id}/music`)
       setPet(updated)
       notify(message)
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setListening(false)
     }
   }
 
@@ -84,22 +89,28 @@ export default function PetHome() {
       return listenTogether()
     }
     if (key === 'fridge') return openFridge()
+    setUsingSpot(true)
     try {
       const { pet: updated, message } = await api.post(`/pets/${pet.id}/home/${key}`)
       setPet(updated)
       notify(message)
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setUsingSpot(false)
     }
   }
 
   async function openFridge() {
+    setUsingSpot(true)
     try {
       const items = await api.get(`/pets/${pet.id}/inventory`)
       setFridge(items.filter((item) => EDIBLE_CATEGORIES.includes(item.category)))
       setModal('fridge')
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setUsingSpot(false)
     }
   }
 
@@ -136,8 +147,8 @@ export default function PetHome() {
             </p>
           </div>
           <div className="hud-actions">
-            <button className="btn btn-small" onClick={openEdit}>Edit</button>
-            <button className="btn btn-small" onClick={() => setModal('release')}>Release</button>
+            <button className="btn btn-small" disabled={modal !== null || busy} onClick={openEdit}>Edit</button>
+            <button className="btn btn-small" disabled={modal !== null || busy} onClick={() => setModal('release')}>Release</button>
           </div>
         </div>
         <div className="hud-stats">
@@ -149,7 +160,7 @@ export default function PetHome() {
         <StatBar label="⭐ XP" value={pet.xp} max={pet.xp_per_level} kind="xp" />
       </section>
 
-      <Room pet={pet} weather={weather} onUse={useFurniture} />
+      <Room pet={pet} weather={weather} onUse={useFurniture} busy={usingSpot || listening || busy} />
 
       <div className="home-row">
         <section className="card card-compact">
@@ -184,7 +195,9 @@ export default function PetHome() {
                 <button className="btn btn-small btn-primary" onClick={() => setPlaying(!playing)}>
                   {playing ? 'Hide player' : 'Play'}
                 </button>
-                <button className="btn btn-small" onClick={listenTogether}>Listen together +5 💖</button>
+                <button className="btn btn-small" disabled={listening} onClick={listenTogether}>
+                  {listening ? 'Listening…' : 'Listen together +5 💖'}
+                </button>
               </div>
             </>
           ) : (
@@ -206,6 +219,7 @@ export default function PetHome() {
       {modal === 'edit' && (
         <Modal title={`Edit ${pet.name}`} onClose={() => setModal(null)}>
           <form onSubmit={saveEdit} className="stack">
+            <fieldset className="form-lock" disabled={busy}>
             <label>
               Name
               <input value={editForm.name} maxLength={20} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} />
@@ -216,10 +230,11 @@ export default function PetHome() {
                 {personalities.map((p) => <option key={p}>{p}</option>)}
               </select>
             </label>
+            </fieldset>
             {error && <p className="form-error">{error}</p>}
             <div className="modal-actions">
-              <button type="button" className="btn" onClick={() => setModal(null)}>Cancel</button>
-              <button className="btn btn-primary" disabled={busy}>Save</button>
+              <button type="button" className="btn" disabled={busy} onClick={() => setModal(null)}>Cancel</button>
+              <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
             </div>
           </form>
         </Modal>
@@ -244,7 +259,7 @@ export default function PetHome() {
           )}
           <div className="modal-actions">
             <Link className="btn" to="cafe">Go to Café</Link>
-            <button className="btn" onClick={() => setModal(null)}>Close</button>
+            <button className="btn" disabled={busy} onClick={() => setModal(null)}>Close</button>
           </div>
         </Modal>
       )}

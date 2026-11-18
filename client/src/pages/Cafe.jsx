@@ -3,8 +3,10 @@ import { api } from '../api'
 import { useApp } from '../AppContext'
 import { effectChips, itemEmoji } from '../constants'
 import Modal, { ConfirmModal } from '../components/Modal'
+import Spinner from '../components/Spinner'
 
-const emptyItem = { name: '', category: 'food', price: 20, hunger_effect: 0, energy_effect: 0, happiness_effect: 0 }
+const emptyItem = { name: '', category: 'food', price: 20, hunger_effect: 0, energy_effect: 0, happiness_effect: 0, image_url: null }
+const MAX_PHOTO_MB = 5
 
 function validate(form) {
   if (!form.name.trim()) return 'Give your item a name'
@@ -17,16 +19,18 @@ function validate(form) {
 
 export default function Cafe() {
   const { pet, setPet, notify } = useApp()
-  const [menu, setMenu] = useState([])
+  const [menu, setMenu] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const [editing, setEditing] = useState(null) // null, 'new', or an item
   const [deleting, setDeleting] = useState(null)
   const [form, setForm] = useState(emptyItem)
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
 
   const loadMenu = useCallback(() => api.get('/items?sold_at=cafe&sort=price_asc').then(setMenu), [])
   useEffect(() => {
-    loadMenu().catch((err) => notify(err.message, 'error'))
+    loadMenu().catch((err) => { setMenu([]); notify(err.message, 'error') })
   }, [loadMenu, notify])
 
   async function buy(item) {
@@ -45,7 +49,8 @@ export default function Cafe() {
   function openEditor(item) {
     setForm(item === 'new' ? emptyItem : {
       name: item.name, category: item.category, price: item.price,
-      hunger_effect: item.hunger_effect, energy_effect: item.energy_effect, happiness_effect: item.happiness_effect
+      hunger_effect: item.hunger_effect, energy_effect: item.energy_effect, happiness_effect: item.happiness_effect,
+      image_url: item.image_url
     })
     setError('')
     setEditing(item)
@@ -55,6 +60,7 @@ export default function Cafe() {
     event.preventDefault()
     const problem = validate(form)
     if (problem) return setError(problem)
+    setSaving(true)
     try {
       const body = { ...form, pet_id: pet.id }
       if (editing === 'new') await api.post('/items', body)
@@ -64,10 +70,13 @@ export default function Cafe() {
       loadMenu()
     } catch (err) {
       setError(err.message)
+    } finally {
+      setSaving(false)
     }
   }
 
   async function remove() {
+    setSaving(true)
     try {
       await api.delete(`/items/${deleting.id}?pet_id=${pet.id}`)
       notify(`${deleting.name} was removed from the menu`)
@@ -75,6 +84,27 @@ export default function Cafe() {
       loadMenu()
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function uploadPhoto(event) {
+    const file = event.target.files[0]
+    event.target.value = '' // lets the same file be picked again
+    if (!file) return
+    if (!file.type.startsWith('image/')) return setError('Please choose an image file')
+    if (file.size > MAX_PHOTO_MB * 1024 * 1024) return setError(`Photos must be ${MAX_PHOTO_MB} MB or smaller`)
+    setError('')
+    setUploading(true)
+    try {
+      const { url } = await api.upload(file)
+      setForm((current) => ({ ...current, image_url: url }))
+      notify('Photo uploaded!')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setUploading(false)
     }
   }
 
@@ -84,17 +114,20 @@ export default function Cafe() {
     <>
       <div className="title-row">
         <h1 className="page-title">Café</h1>
-        <button className="btn btn-primary" onClick={() => openEditor('new')}>+ Create a menu item</button>
+        <button className="btn btn-primary" disabled={editing !== null} onClick={() => openEditor('new')}>+ Create a menu item</button>
       </div>
       <p className="muted">Treats are enjoyed right away. Energy {pet.energy} · Hunger {pet.hunger} · Happiness {pet.happiness}</p>
 
+      {menu === null && <Spinner label="Loading the menu…" />}
       <div className="card-grid">
-        {menu.map((item) => {
+        {(menu ?? []).map((item) => {
           const short = item.price - pet.coins
           const mine = item.created_by === pet.owner.id
           return (
             <article key={item.id} className={`card item-card ${short > 0 ? 'is-disabled' : ''}`}>
-              <div className="item-icon">{itemEmoji(item)}</div>
+              {item.image_url
+                ? <img className="item-photo" src={item.image_url} alt={item.name} loading="lazy" />
+                : <div className="item-icon">{itemEmoji(item)}</div>}
               <h3>{item.name}</h3>
               <div className="item-meta">
                 <span>{item.category}</span>
@@ -107,8 +140,8 @@ export default function Cafe() {
               </button>
               {mine && (
                 <div className="button-row">
-                  <button className="btn btn-small" onClick={() => openEditor(item)}>Edit</button>
-                  <button className="btn btn-small" onClick={() => setDeleting(item)}>Delete</button>
+                  <button className="btn btn-small" disabled={busyId !== null || saving || editing !== null} onClick={() => openEditor(item)}>Edit</button>
+                  <button className="btn btn-small" disabled={busyId !== null || saving || deleting !== null} onClick={() => setDeleting(item)}>Delete</button>
                 </div>
               )}
             </article>
@@ -119,6 +152,7 @@ export default function Cafe() {
       {editing && (
         <Modal title={editing === 'new' ? 'Create a café item' : `Edit ${editing.name}`} onClose={() => setEditing(null)}>
           <form className="stack" onSubmit={save}>
+            <fieldset className="form-lock" disabled={saving}>
             <div className="form-row">
               <label>
                 Name
@@ -141,10 +175,32 @@ export default function Cafe() {
               <label>Energy +<input type="number" min={0} max={50} value={form.energy_effect} onChange={numberField('energy_effect')} /></label>
               <label>Happiness +<input type="number" min={0} max={50} value={form.happiness_effect} onChange={numberField('happiness_effect')} /></label>
             </div>
+            <div className="photo-field">
+              <span>Photo (optional)</span>
+              <div className="photo-row">
+                {form.image_url
+                  ? <img className="photo-preview" src={form.image_url} alt="Item preview" />
+                  : <div className="photo-preview empty">{uploading ? '' : 'No photo'}</div>}
+                {uploading ? (
+                  <Spinner inline label="Uploading…" />
+                ) : (
+                  <div className="button-row">
+                    <label className="btn btn-small file-btn">
+                      {form.image_url ? 'Change photo' : 'Upload photo'}
+                      <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={uploadPhoto} hidden />
+                    </label>
+                    {form.image_url && (
+                      <button type="button" className="btn btn-small" onClick={() => setForm({ ...form, image_url: null })}>Remove</button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+            </fieldset>
             {error && <p className="form-error">{error}</p>}
             <div className="modal-actions">
-              <button type="button" className="btn" onClick={() => setEditing(null)}>Cancel</button>
-              <button className="btn btn-primary">Save</button>
+              <button type="button" className="btn" disabled={saving || uploading} onClick={() => setEditing(null)}>Cancel</button>
+              <button className="btn btn-primary" disabled={saving || uploading}>{saving ? 'Saving…' : 'Save'}</button>
             </div>
           </form>
         </Modal>
@@ -154,6 +210,7 @@ export default function Cafe() {
           title={`Delete ${deleting.name}?`}
           message="It will be removed from the menu and from every pet's inventory."
           confirmLabel="Delete"
+          busy={saving}
           onConfirm={remove}
           onClose={() => setDeleting(null)}
         />

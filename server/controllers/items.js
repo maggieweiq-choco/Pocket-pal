@@ -1,6 +1,7 @@
 import { pool } from '../config/database.js'
 import { resetDatabase } from '../config/reset.js'
 import { HttpError } from '../utils/httpError.js'
+import { isOurImageUrl, uploadImage } from '../utils/cloudinary.js'
 
 const ITEM_SORTS = {
   price_asc: 'i.price, i.name',
@@ -31,7 +32,14 @@ function validateCustomItem(body) {
     throw new HttpError(400, 'An item needs at least one effect above 0')
   }
 
-  return { name, category: body.category, price, ...effects }
+  // Optional photo: must be one we uploaded to Cloudinary through POST /api/uploads
+  let imageUrl = null
+  if (body.image_url) {
+    if (!isOurImageUrl(body.image_url)) throw new HttpError(400, 'Please upload the photo with the upload button')
+    imageUrl = body.image_url
+  }
+
+  return { name, category: body.category, price, imageUrl, ...effects }
 }
 
 async function ownerOf(petId) {
@@ -71,9 +79,9 @@ export async function createItem(req, res) {
   const userId = await ownerOf(req.body.pet_id)
   const item = validateCustomItem(req.body)
   const { rows: [created] } = await pool.query(
-    `INSERT INTO items (name, category, sold_at, price, sell_price, hunger_effect, energy_effect, happiness_effect, created_by)
-     VALUES ($1, $2, 'cafe', $3, $4, $5, $6, $7, $8) RETURNING *`,
-    [item.name, item.category, item.price, Math.floor(item.price / 2), item.hunger, item.energy, item.happiness, userId]
+    `INSERT INTO items (name, category, sold_at, price, sell_price, hunger_effect, energy_effect, happiness_effect, created_by, image_url)
+     VALUES ($1, $2, 'cafe', $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+    [item.name, item.category, item.price, Math.floor(item.price / 2), item.hunger, item.energy, item.happiness, userId, item.imageUrl]
   )
   res.status(201).json(created)
 }
@@ -85,9 +93,9 @@ export async function updateItem(req, res) {
   const item = validateCustomItem(req.body)
   const { rows: [updated] } = await pool.query(
     `UPDATE items SET name = $2, category = $3, price = $4, sell_price = $5,
-       hunger_effect = $6, energy_effect = $7, happiness_effect = $8
+       hunger_effect = $6, energy_effect = $7, happiness_effect = $8, image_url = $9
      WHERE id = $1 RETURNING *`,
-    [req.params.id, item.name, item.category, item.price, Math.floor(item.price / 2), item.hunger, item.energy, item.happiness]
+    [req.params.id, item.name, item.category, item.price, Math.floor(item.price / 2), item.hunger, item.energy, item.happiness, item.imageUrl]
   )
   res.json(updated)
 }
@@ -98,6 +106,16 @@ export async function deleteItem(req, res) {
   await assertCreator(req.params.id, userId)
   await pool.query('DELETE FROM items WHERE id = $1', [req.params.id])
   res.status(204).end()
+}
+
+// POST /api/uploads  (raw image bytes in the body, Content-Type: image/png | image/jpeg | ...)
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
+export async function uploadItemImage(req, res) {
+  const type = req.headers['content-type']
+  if (!IMAGE_TYPES.includes(type)) throw new HttpError(400, 'Photos must be PNG, JPG, GIF, or WebP')
+  if (!Buffer.isBuffer(req.body) || req.body.length === 0) throw new HttpError(400, 'Choose a photo to upload')
+  const url = await uploadImage(req.body, type)
+  res.status(201).json({ url })
 }
 
 // GET /api/activities

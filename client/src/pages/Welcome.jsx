@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
+import Spinner from '../components/Spinner'
 import Login from './Login'
 
 const emptyForm = { city: '', name: '', species: 'Pikachu', personality: 'Cheerful' }
@@ -48,7 +49,7 @@ export default function Welcome() {
   }
 
   // Logged-out landing page
-  if (user === undefined) return <p className="muted loading">Loading…</p>
+  if (user === undefined) return <Spinner />
   if (!user) return <Login />
 
   return (
@@ -79,6 +80,7 @@ export default function Welcome() {
           <h2>Adopt a pet</h2>
           <p className="muted">Every new pet gets 100 coins, a Basic Tee, and a few snacks.</p>
 
+          <fieldset className="form-lock" disabled={busy}>
           <fieldset className="species-picker">
             <legend>Species</legend>
             {options.species.map((s) => (
@@ -107,6 +109,7 @@ export default function Welcome() {
             <input value={form.city} onChange={update('city')} placeholder="New York" />
           </label>
 
+          </fieldset>
           {error && <p className="form-error">{error}</p>}
           <button className="btn btn-primary" disabled={busy}>{busy ? 'Adopting…' : 'Adopt'}</button>
         </form>

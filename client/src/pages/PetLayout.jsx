@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Outlet, useParams } from 'react-router-dom'
 import { useApp } from '../AppContext'
 import Login from './Login'
+import Spinner from '../components/Spinner'
 
 // Loads the pet from the URL and makes it the current pet for every /pets/:id page
 export default function PetLayout() {
@@ -20,7 +21,7 @@ export default function PetLayout() {
       .catch((err) => setError(err.message))
   }, [petId, isMine, refreshPet, setPetId])
 
-  if (user === undefined) return <p className="muted loading">Loading…</p>
+  if (user === undefined) return <Spinner />
   if (!user) return <Login message="Log in with GitHub to visit your pet." />
   if (!isMine) {
     return (
@@ -43,6 +44,6 @@ export default function PetLayout() {
       </section>
     )
   }
-  if (!pet || pet.id !== petId) return <p className="muted loading">Loading your pet…</p>
+  if (!pet || pet.id !== petId) return <Spinner label="Loading your pet…" />
   return <Outlet />
 }

@@ -9,6 +9,7 @@ export default function NavBar() {
   const navigate = useNavigate()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
 
   const links = petId
     ? [
@@ -47,12 +48,14 @@ export default function NavBar() {
       </nav>
       <div className="nav-right">
         {pet && <span className="coin-pill">🪙 {pet.coins} coins</span>}
-        {user && <button className="btn btn-small" onClick={() => setConfirming(true)}>Reset Data</button>}
+        {user && <button className="btn btn-small" disabled={confirming || busy || loggingOut} onClick={() => setConfirming(true)}>Reset Data</button>}
         {user ? (
           <span className="nav-user">
             {user.avatar_url && <img className="nav-avatar" src={user.avatar_url} alt="" />}
             <span className="nav-username">{user.username}</span>
-            <button className="btn btn-small" onClick={logout}>Logout</button>
+            <button className="btn btn-small" disabled={loggingOut || busy} onClick={() => { setLoggingOut(true); logout() }}>
+              {loggingOut ? 'Logging out…' : 'Logout'}
+            </button>
           </span>
         ) : user === null ? (
           <a className="btn btn-small btn-primary" href="/auth/github">Log in with GitHub</a>

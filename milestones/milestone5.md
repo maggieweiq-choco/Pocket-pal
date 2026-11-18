@@ -9,10 +9,10 @@ This unit, be sure to complete all tasks listed below. To complete a task, place
 - [ ] Deploy your project on Render
   - [ ] In `readme.md`, add the link to your deployed project
 - [ ] Update the status of issues in your project board as you complete them
-- [ ] In `readme.md`, check off the features you have completed in this unit by adding a ✅ emoji in front of their title
-  - [ ] Under each feature you have completed, **include a GIF** showing feature functionality
-- [ ] In this document, complete the **Reflection** section below
-- [ ] 🚩🚩🚩**Complete the Final Project Feature Checklist section below**, detailing each feature you completed in the project (ONLY include features you implemented, not features you planned)
+- [x] In `readme.md`, check off the features you have completed in this unit by adding a ✅ emoji in front of their title
+  - [x] Under each feature you have completed, **include a GIF** showing feature functionality
+- [x] In this document, complete the **Reflection** section below
+- [x] 🚩🚩🚩**Complete the Final Project Feature Checklist section below**, detailing each feature you completed in the project (ONLY include features you implemented, not features you planned)
 - [ ] 🚩🚩🚩**Record a GIF showing a complete run-through of your app** that displays all the components included in the **Final Project Feature Checklist** below
   - [ ] Include this GIF in the **Final Demo GIF** section below
 
@@ -24,59 +24,59 @@ Complete the checklist below detailing each baseline, custom, and stretch featur
 
 👉🏾👉🏾👉🏾 Check off each completed feature below.
 
-- [ ] The project includes an Express backend app and a React frontend app
-- [ ] The project includes these backend-specific features:
-  - [ ] At least one of each of the following database relationships in Postgres
-    - [ ] one-to-many
-    - [ ] many-to-many with a join table
-  - [ ] A well-designed RESTful API that:
-    - [ ] supports all four main request types for a single entity (ex. tasks in a to-do list app): GET, POST, PATCH, and DELETE
-      - [ ] the user can **view** items, such as tasks
-      - [ ] the user can **create** a new item, such as a task
-      - [ ] the user can **update** an existing item by changing some or all of its values, such as changing the title of task
-      - [ ] the user can **delete** an existing item, such as a task
-    - [ ] Routes follow proper naming conventions
-  - [ ] The web app includes the ability to reset the database to its default state
-- [ ] The project includes these frontend-specific features:
-  - [ ] At least one redirection, where users are able to navigate to a new page with a new URL within the app
-  - [ ] At least one interaction that the user can initiate and complete on the same page without navigating to a new page
-  - [ ] Dynamic frontend routes created with React Router
-  - [ ] Hierarchically designed React components
-    - [ ] Components broken down into categories, including Page and Component types
-    - [ ] Corresponding container components and presenter components as appropriate
-- [ ] The project includes dynamic routes for both frontend and backend apps
+- [x] The project includes an Express backend app and a React frontend app
+- [x] The project includes these backend-specific features:
+  - [x] At least one of each of the following database relationships in Postgres
+    - [x] one-to-many
+    - [x] many-to-many with a join table
+  - [x] A well-designed RESTful API that:
+    - [x] supports all four main request types for a single entity (ex. tasks in a to-do list app): GET, POST, PATCH, and DELETE
+      - [x] the user can **view** items, such as tasks
+      - [x] the user can **create** a new item, such as a task
+      - [x] the user can **update** an existing item by changing some or all of its values, such as changing the title of task
+      - [x] the user can **delete** an existing item, such as a task
+    - [x] Routes follow proper naming conventions
+  - [x] The web app includes the ability to reset the database to its default state
+- [x] The project includes these frontend-specific features:
+  - [x] At least one redirection, where users are able to navigate to a new page with a new URL within the app
+  - [x] At least one interaction that the user can initiate and complete on the same page without navigating to a new page
+  - [x] Dynamic frontend routes created with React Router
+  - [x] Hierarchically designed React components
+    - [x] Components broken down into categories, including Page and Component types
+    - [x] Corresponding container components and presenter components as appropriate
+- [x] The project includes dynamic routes for both frontend and backend apps
 - [ ] The project is deployed on Render with all pages and features that are visible to the user are working as intended
 
 ### Custom Features
 
 👉🏾👉🏾👉🏾 Check off each completed feature below.
 
-- [ ] The project gracefully handles errors
-- [ ] The project includes a one-to-one database relationship
-- [ ] The project includes a slide-out pane or modal as appropriate for your use case that pops up and covers the page content without navigating away from the current page
-- [ ] The project includes a unique field within the join table
-- [ ] The project includes a custom non-RESTful route with corresponding controller actions
-- [ ] The user can filter or sort items based on particular criteria as appropriate for your use case
-- [ ] Data is automatically generated in response to a certain event or user action. Examples include generating a default inventory for a new user starting a game or creating a starter set of tasks for a user creating a new task app account
-- [ ] Data submitted via a POST or PATCH request is validated before the database is updated (e.g. validating that an event is in the future before allowing a new event to be created)
-  - [ ] *To receive full credit, please be sure to demonstrate in your walkthrough that for certain inputs, the item will NOT be successfully created or updated.*
+- [x] The project gracefully handles errors
+- [x] The project includes a one-to-one database relationship
+- [x] The project includes a slide-out pane or modal as appropriate for your use case that pops up and covers the page content without navigating away from the current page
+- [x] The project includes a unique field within the join table
+- [x] The project includes a custom non-RESTful route with corresponding controller actions
+- [x] The user can filter or sort items based on particular criteria as appropriate for your use case
+- [x] Data is automatically generated in response to a certain event or user action. Examples include generating a default inventory for a new user starting a game or creating a starter set of tasks for a user creating a new task app account
+- [x] Data submitted via a POST or PATCH request is validated before the database is updated (e.g. validating that an event is in the future before allowing a new event to be created)
+  - [x] *To receive full credit, please be sure to demonstrate in your walkthrough that for certain inputs, the item will NOT be successfully created or updated.*
 
 ### Stretch Features
 
 👉🏾👉🏾👉🏾 Check off each completed feature below.
 
-- [ ] A subset of pages require the user to log in before accessing the content
-  - [ ] Users can log in and log out via GitHub OAuth with Passport.js
-- [ ] Restrict available user options dynamically, such as restricting available purchases based on a user's currency
-- [ ] Show a spinner while a page or page element is loading
-- [ ] Disable buttons and inputs during the form submission process
-- [ ] Disable buttons after they have been clicked
+- [x] A subset of pages require the user to log in before accessing the content
+  - [x] Users can log in and log out via GitHub OAuth with Passport.js
+- [x] Restrict available user options dynamically, such as restricting available purchases based on a user's currency
+- [x] Show a spinner while a page or page element is loading
+- [x] Disable buttons and inputs during the form submission process
+- [x] Disable buttons after they have been clicked
   - *At least 75% of buttons in your app must exhibit this behavior to receive full credit*
-- [ ] Users can upload images to the app and have them be stored on a cloud service
+- [x] Users can upload images to the app and have them be stored on a cloud service
   - *A user profile picture does **NOT** count for this rubric item **only if** the app also includes "Login via GitHub" functionality.*
   - *Adding a photo via a URL does **NOT** count for this rubric item (for example, if the user provides a URL with an image to attach it to the post).*
   - *Selecting a photo from a list of provided photos does **NOT** count for this rubric item.*
-- [ ] 🍞 [Toast messages](https://www.patternfly.org/v3/pattern-library/communication/toast-notifications/index.html) deliver simple feedback in response to user events
+- [x] 🍞 [Toast messages](https://www.patternfly.org/v3/pattern-library/communication/toast-notifications/index.html) deliver simple feedback in response to user events
 
 ## Final Demo GIF
 
@@ -86,20 +86,20 @@ Complete the checklist below detailing each baseline, custom, and stretch featur
 
 ### 1. What went well during this unit?
 
-[👉🏾👉🏾👉🏾 your answer here]
+We finished every feature we planned for Demo Day and recorded a GIF for each one in the README. In this last stretch we focused on polish instead of new features: we removed pages that did not fit the core game loop (Gift, Cheer, and the Journal), cleaned up the README into a clear list of features, and made sure validation, toasts, and confirmation modals behaved the same way across the café, shop, wardrobe, and Go Out pages. Keeping one shared React + Express + Postgres codebase and a `.env.example` made it easy for every teammate to run the app and test it.
 
 ### 2. What were some challenges your group faced in this unit?
 
-[👉🏾👉🏾👉🏾 your answer here]
+Our biggest challenge was infrastructure, not code. Our free Render Postgres database expired, so every page that read from the database started returning "Something went wrong on the server." We had to figure out that the database, not our code, was the problem, then create a new database and reseed it with our reset script. Deploying also needed extra setup for GitHub login and Spotify in production: secure cookies behind Render's proxy, a second GitHub OAuth App, and matching callback URLs. Coordinating changes from three people (pulling often and resolving lock-file conflicts) also took practice.
 
 ### 3. What were some of the highlights or achievements that you are most proud of in this project?
 
-[👉🏾👉🏾👉🏾 your answer here]
+We are proud that PocketPal feels like a real little game. The pixel-art house where clicking furniture walks the pet over and changes its stats, real local weather from Open-Meteo changing which activities are available, and Spotify playlists that match the pet's mood all make the pet feel alive. Behind the scenes, we are proud of our database design: a one-to-one relationship between users and pets, a many-to-many inventory through `pet_items` with quantity and equipped fields, transactions so coins and items always stay in sync, and validation on both the server and the database.
 
 ### 4. Reflecting on your web development journey so far, how have you grown since the beginning of the course?
 
-[👉🏾👉🏾👉🏾 your answer here]
+At the start of the course, building a full-stack app from scratch felt overwhelming. Now we can design a database with an ERD, build a RESTful API with Express and PostgreSQL, connect it to a React frontend with React Router, add authentication with GitHub OAuth and Passport, and deploy everything to Render. We also grew as a team: we learned to plan with user stories, track work with GitHub issues and milestones, cut scope when needed, and debug problems by reading server logs instead of guessing.
 
 ### 5. Looking ahead, what are your goals related to web development, and what steps do you plan to take to achieve them?
 
-[👉🏾👉🏾👉🏾 your answer here]
+We want to keep building full-stack projects and get more comfortable with tools used in industry, such as TypeScript, automated testing, and more reliable hosting and databases. Our next steps are to keep improving PocketPal (for example, a pixel-art farm scene for Go Out and image uploads), add tests for our API, contribute to open-source projects, and build portfolio projects that we can show in internship and job applications.

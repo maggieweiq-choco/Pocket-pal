@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { useApp } from '../AppContext'
+import Spinner from '../components/Spinner'
 import { itemEmoji } from '../constants'
 
 const FILTERS = [
@@ -21,14 +22,15 @@ export default function Shop() {
   const { pet, setPet, notify } = useApp()
   const [category, setCategory] = useState('')
   const [sort, setSort] = useState('price_asc')
-  const [items, setItems] = useState([])
+  const [items, setItems] = useState(null)
   const [ownedIds, setOwnedIds] = useState(new Set())
   const [busyId, setBusyId] = useState(null)
 
   useEffect(() => {
     const params = new URLSearchParams({ sold_at: 'shop', sort })
     if (category) params.set('category', category)
-    api.get(`/items?${params}`).then(setItems).catch((err) => notify(err.message, 'error'))
+    setItems(null)
+    api.get(`/items?${params}`).then(setItems).catch((err) => { setItems([]); notify(err.message, 'error') })
   }, [category, sort, notify])
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function Shop() {
       <div className="toolbar">
         <div className="chips">
           {FILTERS.map(([value, label]) => (
-            <button key={label} className={`chip-btn ${category === value ? 'active' : ''}`} onClick={() => setCategory(value)}>
+            <button key={label} className={`chip-btn ${category === value ? 'active' : ''}`} disabled={category === value || items === null} onClick={() => setCategory(value)}>
               {label}
             </button>
           ))}
@@ -69,8 +71,9 @@ export default function Shop() {
         </label>
       </div>
 
+      {items === null && <Spinner label="Loading the shop…" />}
       <div className="card-grid">
-        {items.map((item) => {
+        {(items ?? []).map((item) => {
           const owned = ownedIds.has(item.id)
           const short = item.price - pet.coins
           const disabled = owned || short > 0 || busyId !== null
