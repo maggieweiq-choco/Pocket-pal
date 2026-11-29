@@ -497,6 +497,9 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
 .name-status { font-weight: 600; font-size: 0.85rem; color: var(--muted); }
 .name-available { color: #2e8b57; }
 .name-taken { color: var(--danger); }
+.btn-demo { width: 100%; background: var(--accent); border-color: var(--accent); color: #1f3d30; }
+.btn-demo:hover:not(:disabled) { background: #6bb894; }
+.login-compact { margin: 0; max-width: none; padding: 0; box-shadow: none; }
 .login-divider { width: 100%; display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 0.85rem; }
 .login-divider::before, .login-divider::after { content: ''; flex: 1; border-top: 1px solid currentColor; opacity: 0.4; }
 .nav-user { display: inline-flex; align-items: center; gap: 0.5rem; }

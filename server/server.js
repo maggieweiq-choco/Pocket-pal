@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import petsRouter from './routes/pets.js'
 import itemsRouter from './routes/items.js'
 import { authRouter, spotifyApiRouter } from './routes/spotify.js'
-import authRoutes from './routes/auth.js'
+import authRoutes, { deleteOldGuests } from './routes/auth.js'
 import { GitHub } from './config/auth.js'
 import { pool } from './config/database.js'
 import { ensureSchema } from './config/migrate.js'
@@ -43,7 +43,7 @@ passport.deserializeUser(async (data, done) => {
   const { id, epoch } = typeof data === 'number' ? { id: data, epoch: 0 } : data // older sessions stored just the id
   try {
     const { rows: [user] } = await pool.query(
-      `SELECT u.id, u.username, u.avatar_url, u.city, p.id AS pet_id
+      `SELECT u.id, u.username, u.avatar_url, u.city, u.is_guest, p.id AS pet_id
        FROM users u LEFT JOIN pets p ON p.user_id = u.id
        WHERE u.id = $1 AND u.session_epoch = $2`,
       [id, epoch]
@@ -83,6 +83,11 @@ try {
 } catch (error) {
   console.error('Could not update the database schema:', error.message)
 }
+
+// Clean up old demo accounts now and every hour
+const cleanUpGuests = () => deleteOldGuests().catch((error) => console.error('Guest cleanup failed:', error.message))
+cleanUpGuests()
+setInterval(cleanUpGuests, 60 * 60 * 1000).unref()
 
 app.listen(PORT, () => {
   console.log(`🐾 PocketPal server listening on http://localhost:${PORT}`)

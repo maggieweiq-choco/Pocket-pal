@@ -2,9 +2,13 @@
 
 A full-stack virtual pet web app. Adopt a pixel-art pal, take care of it in a little 2.5D house, send it out to earn coins, and spend those coins at the café and the shop. The world follows real life: your local weather changes what your pet can do, and Spotify plays music that fits its mood.
 
-**Stack:** React · Vite · Phaser 4 · TypeScript · Node.js · Express · PostgreSQL · GitHub OAuth · Render
+[![Tests](https://github.com/maggieweiq-choco/Pocket-pal/actions/workflows/test.yml/badge.svg)](https://github.com/maggieweiq-choco/Pocket-pal/actions/workflows/test.yml)
 
-<!-- 🔗 Live demo: add the Render URL here once it's deployed -->
+**Stack:** React · Vite · Phaser 4 · TypeScript · Node.js · Express · PostgreSQL (Neon) · GitHub OAuth · Render
+
+### 🔗 [Play it live → pocket-pal-iyhx.onrender.com](https://pocket-pal-iyhx.onrender.com)
+
+Click **🎮 Try the demo** to jump straight in, no sign-up needed. The site runs on free hosting, so the first visit after a quiet spell can take up to a minute to wake up.
 
 ![Your pet's house](<pet's house.gif>)
 
@@ -88,6 +92,9 @@ The game runs in the browser, but the server and the database decide what's true
 - **The server never trusts the game.** The Phaser client sends something like "the player used the sofa", along with the effects it wants. The server checks the source against an allowlist and clamps each effect to its allowed range, so typing `+1000 hunger` into the console does nothing.
 - **Every action is logged.** Each change is recorded in a journal table with the coins and stats it changed. That gives a full history of the economy that's easy to analyze later; old habits from my data work.
 - **External APIs are handled defensively.** Weather results are cached for 10 minutes per location, requests time out after 5 seconds, and if the weather service fails the app falls back to sunny instead of breaking the page.
+- **Demo accounts.** "Try the demo" creates a guest with a ready-made pet. Guest pets stay out of the public gallery, a guest who signs up keeps their pet, and guests older than a day are cleaned up every hour.
+- **Rate limits.** Logins, sign-ups, demo accounts and reset emails are limited per IP, so passwords can't be guessed in bulk.
+- **Tested in CI.** API tests (Node's built-in test runner) start the real server against a fresh Postgres and check sign-up rules, coin spending, ownership checks, game-input clamping, the demo flow and rate limiting on every push.
 - **Clear errors.** One central Express error handler turns Postgres errors into readable HTTP responses: a unique-constraint violation returns `409`, a failed check constraint returns `400`.
 - **One service to deploy.** In production, Express serves the built React app and the API from a single Render web service.
 
@@ -118,8 +125,10 @@ server/              Express API
   config/            schema + seed data (reset.js, data.js), game rules (gameActions.js)
   controllers/       route handlers
   routes/            pets, items, auth, spotify
+  test/              API tests (npm test)
   utils/             stat decay and mood, weather, Spotify, Cloudinary helpers
 planning/            user stories, wireframes, ER diagram
+.github/workflows/   CI: API tests + client build on every push
 docs/game/           pixel-art guides and palette
 ```
 
@@ -136,6 +145,12 @@ npm run install:all
 cp server/.env.example server/.env   # then fill in the database settings
 npm run reset                        # create the tables and load sample data
 npm run dev                          # API on :3001, frontend on :5173
+```
+
+Run the API tests against a **throwaway** database (it gets wiped):
+
+```bash
+TEST_DATABASE_URL=postgres://user:pass@localhost:5432/pocketpal_test npm test --prefix server
 ```
 
 Open http://localhost:5173.

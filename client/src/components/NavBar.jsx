@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
-import { ConfirmModal } from './Modal'
+import Modal, { ConfirmModal } from './Modal'
+import Login from '../pages/Login'
 import { WEATHER } from '../constants'
 
 export default function NavBar() {
@@ -11,6 +12,7 @@ export default function NavBar() {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
+  const [saving, setSaving] = useState(false) // the "Save progress" window for demo guests
 
   const links = petId
     ? [
@@ -72,6 +74,11 @@ export default function NavBar() {
           <span className="nav-user">
             {user.avatar_url && <img className="nav-avatar" src={user.avatar_url} alt="" />}
             <span className="nav-username">{user.username}</span>
+            {user.is_guest && (
+              <button className="btn btn-small btn-primary" onClick={() => setSaving(true)} title="Demo accounts are removed after a day">
+                💾 Save progress
+              </button>
+            )}
             <button className="btn btn-small" disabled={loggingOut || busy} onClick={() => { setLoggingOut(true); logout() }}>
               {loggingOut ? 'Logging out…' : 'Logout'}
             </button>
@@ -80,6 +87,15 @@ export default function NavBar() {
           <NavLink className="btn btn-small btn-primary" to="/">Log in</NavLink>
         ) : null}
       </div>
+      {saving && user?.is_guest && (
+        <Modal title="Keep your pet" onClose={() => setSaving(false)}>
+          <Login
+            compact
+            initialMode="register"
+            message={`You're playing a demo. Create an account to keep ${pet?.name ?? 'your pet'} and everything it has. Demo accounts are removed after a day.`}
+          />
+        </Modal>
+      )}
       {confirming && (
         <ConfirmModal
           title="Reset all data?"

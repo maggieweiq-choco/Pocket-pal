@@ -7,7 +7,8 @@ export async function ensureSchema() {
     ALTER TABLE IF EXISTS users
       ADD COLUMN IF NOT EXISTS email TEXT UNIQUE,
       ADD COLUMN IF NOT EXISTS password_hash TEXT,
-      ADD COLUMN IF NOT EXISTS session_epoch INTEGER NOT NULL DEFAULT 0;
+      ADD COLUMN IF NOT EXISTS session_epoch INTEGER NOT NULL DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS is_guest BOOLEAN NOT NULL DEFAULT false;
 
     DO $$ BEGIN
       IF to_regclass('users') IS NOT NULL THEN

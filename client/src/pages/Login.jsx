@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import PalLayers from '../components/PalLayers'
 import { useApp } from '../AppContext'
 
-// Shown to logged-out visitors, and in place of any page that needs a login
-export default function Login({ message = 'Log in to adopt a pet and take care of it.' }) {
+// Shown to logged-out visitors, and in place of any page that needs a login.
+// `compact` is the version inside the "Save progress" window for demo guests (just the form).
+export default function Login({ message = 'Log in to adopt a pet and take care of it.', initialMode = 'login', compact = false }) {
   const { loadUser } = useApp()
-  const [mode, setMode] = useState('login') // 'login', 'register', or 'forgot'
+  const navigate = useNavigate()
+  const [mode, setMode] = useState(initialMode) // 'login', 'register', or 'forgot'
+  const [demoBusy, setDemoBusy] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [username, setUsername] = useState('')
@@ -38,6 +41,22 @@ export default function Login({ message = 'Log in to adopt a pet and take care o
     return () => clearTimeout(timer)
   }, [username, signingUp])
 
+  // "Try the demo": a guest account with a ready-made pet, then straight to its home
+  async function tryDemo() {
+    setDemoBusy(true)
+    setError('')
+    try {
+      const response = await fetch('/auth/demo', { method: 'POST' })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'Could not start the demo')
+      const user = await loadUser()
+      if (user?.pet_id) navigate(`/pets/${user.pet_id}`)
+    } catch (err) {
+      setError(err.message)
+      setDemoBusy(false)
+    }
+  }
+
   async function submit(event) {
     event.preventDefault()
     setBusy(true)
@@ -63,7 +82,8 @@ export default function Login({ message = 'Log in to adopt a pet and take care o
   }
 
   return (
-    <section className="login-card card">
+    <section className={compact ? 'login-card login-compact' : 'login-card card'}>
+      {!compact && (<>
       <div className="login-sprites" aria-hidden="true">
         {/* The characters in a few outfits from the shop */}
         {[
@@ -76,7 +96,17 @@ export default function Login({ message = 'Log in to adopt a pet and take care o
         ))}
       </div>
       <h1>PocketPal 🐾</h1>
+      </>)}
       <p className="muted">{message}</p>
+
+      {!compact && mode === 'login' && (
+        <>
+          <button type="button" className="btn btn-primary btn-github btn-demo" disabled={demoBusy} onClick={tryDemo}>
+            {demoBusy ? 'Setting up your pet…' : '🎮 Try the demo, no sign-up'}
+          </button>
+          <div className="login-divider"><span>or log in</span></div>
+        </>
+      )}
 
       {forgot && <p className="login-hint">Enter your email and we'll send you a link to set a new password.</p>}
 
@@ -139,22 +169,25 @@ export default function Login({ message = 'Log in to adopt a pet and take care o
       )}
 
       <div className="login-links">
-        {mode === 'login' && (
+        {mode === 'login' && !compact && (
           <>
             <button type="button" className="login-switch" onClick={() => switchTo('register')}>New here? Create an account</button>
             <button type="button" className="login-switch" onClick={() => switchTo('forgot')}>Forgot password?</button>
           </>
         )}
-        {mode !== 'login' && (
+        {mode !== 'login' && !compact && (
           <button type="button" className="login-switch" onClick={() => switchTo('login')}>← Back to log in</button>
         )}
       </div>
 
-      <div className="login-divider"><span>or</span></div>
-
-      {/* A normal link (not fetch): the browser has to leave for GitHub's login page */}
-      <a className="btn btn-github" href="/auth/github">Continue with GitHub</a>
-      <Link className="login-gallery" to="/pets">Or just browse the pet gallery →</Link>
+      {!compact && (
+        <>
+          <div className="login-divider"><span>or</span></div>
+          {/* A normal link (not fetch): the browser has to leave for GitHub's login page */}
+          <a className="btn btn-github" href="/auth/github">Continue with GitHub</a>
+          <Link className="login-gallery" to="/pets">Or just browse the pet gallery →</Link>
+        </>
+      )}
     </section>
   )
 }

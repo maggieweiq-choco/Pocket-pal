@@ -1,11 +1,14 @@
 import express from 'express'
 import passport from 'passport'
 import { githubConfigured } from '../config/auth.js'
-import { pool } from '../config/database.js'
+import { pool, withTransaction } from '../config/database.js'
+import { personalities, species } from '../config/data.js'
+import { createPet } from '../controllers/pets.js'
 import { HttpError } from '../utils/httpError.js'
 import { hashPassword, verifyPassword } from '../utils/password.js'
 import { avatarUrl } from '../utils/pets.js'
 import { sendResetEmail, sentRecently, useToken } from '../utils/authTokens.js'
+import { createLimit, loginLimit } from '../utils/rateLimits.js'
 
 const router = express.Router()
 
@@ -46,7 +49,7 @@ const trySend = (send) => send.catch((error) => console.error('Could not send em
 
 // Sign up with email + username + password. Emails are unique among email accounts (a GitHub
 // account is separate, even with the same address). Usernames are unique across everyone.
-router.post('/register', async (req, res) => {
+router.post('/register', createLimit, async (req, res) => {
   const email = readEmail(req.body)
   const username = readUsername(req.body)
   const password = readPassword(req.body)
@@ -56,12 +59,53 @@ router.post('/register', async (req, res) => {
 
   if (await usernameTaken(username)) throw new HttpError(409, 'That username is taken. Try another one.')
 
+  // A guest who signs up keeps their demo pet: the guest account becomes a normal account
+  if (req.user?.is_guest) {
+    const { rows: [user] } = await pool.query(
+      `UPDATE users SET email = $2, password_hash = $3, username = $4, avatar_seed = $4, avatar_url = $5,
+                        is_guest = false, session_epoch = session_epoch + 1
+       WHERE id = $1 AND is_guest
+       RETURNING id, session_epoch`,
+      [req.user.id, email, await hashPassword(password), username, avatarUrl(username)]
+    )
+    if (user) {
+      await startSession(req, user)
+      return res.status(201).json({ success: true, keptPet: true })
+    }
+  }
+
   const { rows: [user] } = await pool.query(
     `INSERT INTO users (email, password_hash, username, avatar_seed, avatar_url)
      VALUES ($1, $2, $3, $3, $4)
      RETURNING id, session_epoch`,
     [email, await hashPassword(password), username, avatarUrl(username)]
   )
+  await startSession(req, user)
+  res.status(201).json({ success: true })
+})
+
+// "Try the demo": a throwaway guest account with a ready-made pet, no sign-up needed.
+// Guests (and their pets) are deleted after a day by deleteOldGuests().
+const DEMO_NAMES = ['Mochi', 'Bean', 'Pip', 'Tofu', 'Nori', 'Peach', 'Waffle', 'Dumpling', 'Biscuit', 'Clover']
+const pick = (list) => list[Math.floor(Math.random() * list.length)]
+
+router.post('/demo', createLimit, async (req, res) => {
+  const user = await withTransaction(async (client) => {
+    let username
+    for (let tries = 0; tries < 5 && !username; tries++) {
+      const candidate = `guest-${Math.floor(100000 + Math.random() * 900000)}`
+      const taken = await client.query('SELECT 1 FROM users WHERE lower(username) = $1', [candidate])
+      if (!taken.rowCount) username = candidate
+    }
+    if (!username) throw new HttpError(503, 'Please try again')
+    const { rows: [guest] } = await client.query(
+      `INSERT INTO users (username, avatar_seed, avatar_url, is_guest)
+       VALUES ($1, $1, $2, true) RETURNING id, session_epoch`,
+      [username, avatarUrl(username)]
+    )
+    await createPet(client, guest.id, { name: pick(DEMO_NAMES), species: pick(species).name, personality: pick(personalities) })
+    return guest
+  })
   await startSession(req, user)
   res.status(201).json({ success: true })
 })
@@ -74,7 +118,7 @@ router.get('/username-available', async (req, res) => {
 })
 
 // Log in with email + password. Same message for a wrong email or a wrong password
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimit, async (req, res) => {
   const email = readEmail(req.body)
   const password = String(req.body?.password ?? '')
   const { rows: [user] } = await pool.query(
@@ -89,7 +133,7 @@ router.post('/login', async (req, res) => {
 })
 
 // "Forgot password?" Always answers the same way, so it can't reveal who has an account
-router.post('/forgot', async (req, res) => {
+router.post('/forgot', createLimit, async (req, res) => {
   const email = readEmail(req.body)
   const { rows: [user] } = await pool.query('SELECT id, email, username FROM users WHERE email = $1', [email])
   if (user && !(await sentRecently(user.id, 'reset'))) await trySend(sendResetEmail(req, user))
@@ -99,7 +143,7 @@ router.post('/forgot', async (req, res) => {
 // The form behind the reset link. Receiving the email proves the person owns the address, so this
 // also lets the real owner take back an account someone else signed up with using their email.
 // Raising session_epoch logs out every other session (e.g. someone who knew the old password).
-router.post('/reset', async (req, res) => {
+router.post('/reset', loginLimit, async (req, res) => {
   const password = readPassword(req.body)
   const userId = await useToken(req.body?.token, 'reset')
   if (!userId) throw new HttpError(400, 'This reset link is invalid or has expired. Ask for a new one.')
@@ -146,5 +190,11 @@ router.get(
     failureRedirect: '/auth/login/failed'
   })
 )
+
+// Removes guest accounts older than a day (their pets and items go with them)
+export async function deleteOldGuests() {
+  const { rowCount } = await pool.query(`DELETE FROM users WHERE is_guest AND created_at < NOW() - INTERVAL '24 hours'`)
+  if (rowCount) console.log(`Removed ${rowCount} old demo account(s)`)
+}
 
 export default router

@@ -44,10 +44,10 @@ async function ownerWeather(db, petId) {
 export async function listPets(req, res) {
   const sort = GALLERY_SORTS[req.query.sort] ?? GALLERY_SORTS.level
   const params = []
-  let where = ''
+  let where = 'WHERE NOT u.is_guest' // demo pets don't show up in the gallery
   if (req.query.species) {
     params.push(req.query.species)
-    where = 'WHERE p.species = $1'
+    where += ' AND p.species = $1'
   }
   const { rows } = await pool.query(
     `SELECT p.id, p.name, p.species, p.personality, p.level,
@@ -101,30 +101,36 @@ export async function adoptPet(req, res) {
         [user.id, place.city, place.latitude, place.longitude]
       )
     }
-    const { rows: [pet] } = await client.query(
-      `INSERT INTO pets (user_id, name, species, personality, coins)
-       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [user.id, name, chosen.name, req.body.personality, starterKit.coins]
-    )
-
-    for (const [itemName, quantity, isEquipped = false] of starterKit.items) {
-      await client.query(
-        `INSERT INTO pet_items (pet_id, item_id, quantity, is_equipped)
-         SELECT $1, id, $3, $4 FROM items WHERE name = $2 AND created_by IS NULL`,
-        [pet.id, itemName, quantity, isEquipped]
-      )
-    }
-
-    await logJournal(client, {
-      pet_id: pet.id,
-      action_type: 'adopt',
-      description: `${name} the ${chosen.name} was adopted! Got a starter kit.`,
-      coins_change: starterKit.coins
-    })
-    return pet.id
+    return createPet(client, user.id, { name, species: chosen.name, personality: req.body.personality })
   })
 
   res.status(201).json(await getPetView(pool, petId))
+}
+
+// Creates a pet with the starter kit (100 coins, a Yellow Tee, a few snacks). Returns its id.
+// Used by adopting and by the guest demo (routes/auth.js).
+export async function createPet(client, userId, { name, species: speciesName, personality }) {
+  const { rows: [pet] } = await client.query(
+    `INSERT INTO pets (user_id, name, species, personality, coins)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [userId, name, speciesName, personality, starterKit.coins]
+  )
+
+  for (const [itemName, quantity, isEquipped = false] of starterKit.items) {
+    await client.query(
+      `INSERT INTO pet_items (pet_id, item_id, quantity, is_equipped)
+       SELECT $1, id, $3, $4 FROM items WHERE name = $2 AND created_by IS NULL`,
+      [pet.id, itemName, quantity, isEquipped]
+    )
+  }
+
+  await logJournal(client, {
+    pet_id: pet.id,
+    action_type: 'adopt',
+    description: `${name} the ${speciesName} was adopted! Got a starter kit.`,
+    coins_change: starterKit.coins
+  })
+  return pet.id
 }
 
 // GET /api/pets/:id

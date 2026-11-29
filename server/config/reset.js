@@ -13,6 +13,7 @@ const schema = `
     email TEXT UNIQUE,
     password_hash TEXT,
     session_epoch INTEGER NOT NULL DEFAULT 0,
+    is_guest BOOLEAN NOT NULL DEFAULT false,
     avatar_seed TEXT NOT NULL,
     avatar_url TEXT,
     city TEXT,
