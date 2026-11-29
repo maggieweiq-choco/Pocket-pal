@@ -10,6 +10,7 @@ import Shop from './pages/Shop'
 import Wardrobe from './pages/Wardrobe'
 import Gallery from './pages/Gallery'
 import ResetPassword from './pages/ResetPassword'
+import Privacy from './pages/Privacy'
 
 export default function App() {
   // The pet's home (with the game) uses a wider page than the others
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/" element={<Welcome />} />
           <Route path="/adopt" element={<Welcome />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/pets" element={<Gallery />} />
           <Route path="/pets/:id" element={<PetLayout />}>
             <Route index element={<PetHome />} />
@@ -41,6 +43,14 @@ export default function App() {
           />
         </Routes>
       </main>
+      {/* The pet's home fills the window, so the footer only shows on the other pages */}
+      {!wide && (
+        <footer className="site-footer">
+          <Link to="/privacy">Privacy</Link>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/maggieweiq-choco/Pocket-pal" target="_blank" rel="noreferrer">Source on GitHub</a>
+        </footer>
+      )}
       <Toasts />
     </>
   )

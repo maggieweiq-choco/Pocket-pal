@@ -96,18 +96,18 @@ export default function Welcome() {
           <div className="form-row">
             <label>
               Pet name
-              <input value={form.name} onChange={update('name')} maxLength={20} placeholder="Mochi" required />
+              <input name="pet-name" value={form.name} onChange={update('name')} maxLength={20} placeholder="Mochi" required />
             </label>
             <label>
               Personality
-              <select value={form.personality} onChange={update('personality')}>
+              <select name="personality" value={form.personality} onChange={update('personality')}>
                 {options.personalities.map((p) => <option key={p}>{p}</option>)}
               </select>
             </label>
           </div>
           <label>
             Your city (for real weather)
-            <input value={form.city} onChange={update('city')} placeholder="New York" />
+            <input name="city" value={form.city} onChange={update('city')} placeholder="New York" />
           </label>
 
           </fieldset>

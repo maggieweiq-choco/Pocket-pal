@@ -216,6 +216,21 @@ describe('demo', () => {
   })
 })
 
+describe('privacy', () => {
+  test('deleting your account removes it, its pet and its café items', async () => {
+    const { c, name, pet } = await signUpWithPet()
+    const { json: item } = await c.post('/api/items', { name: 'Bye Cake', category: 'food', price: 10, hunger_effect: 5, energy_effect: 0, happiness_effect: 0 })
+    const res = await fetch(`${server.base}/auth/account`, { method: 'DELETE', headers: { cookie: c.cookie() } })
+    assert.equal(res.status, 200)
+    assert.equal(await c.me(), null)
+    assert.equal((await client(server.base).get(`/api/pets/${pet.id}`)).status, 404)
+    const { json: items } = await client(server.base).get('/api/items')
+    assert.ok(!items.some((i) => i.id === item.id))
+    const login = await client(server.base).post('/auth/login', { email: `${name}@example.com`, password: 'password123' })
+    assert.equal(login.status, 401)
+  })
+})
+
 describe('protection', () => {
   test('Reset Data is off in production', async () => {
     const prod = await startServer(4102, { NODE_ENV: 'production', AUTH_RATE_LIMIT: '1000' })

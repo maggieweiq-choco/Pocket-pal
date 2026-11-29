@@ -33,11 +33,11 @@ export default function Gallery() {
     <>
       <h1 className="page-title">Pet Gallery</h1>
       <div className="toolbar">
-        <select value={species} onChange={(e) => setSpecies(e.target.value)} aria-label="Filter by character">
+        <select name="species" value={species} onChange={(e) => setSpecies(e.target.value)} aria-label="Filter by character">
           <option value="">All characters</option>
           {speciesList.map((s) => <option key={s}>{s}</option>)}
         </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort pets">
+        <select name="sort" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort pets">
           {SORTS.map(([value, label]) => <option key={value} value={value}>Sort: {label}</option>)}
         </select>
       </div>

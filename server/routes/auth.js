@@ -191,6 +191,24 @@ router.get(
   })
 )
 
+// "Delete my account" (Privacy page): removes the user, their pet, its items and history, the café
+// items they created, and their reset links. Their login sessions stop working right away.
+router.delete('/account', async (req, res, next) => {
+  if (!req.user) throw new HttpError(401, 'Please log in first')
+  await withTransaction(async (client) => {
+    // Custom café items would otherwise stay on the menu with no creator
+    await client.query('DELETE FROM items WHERE created_by = $1', [req.user.id])
+    await client.query('DELETE FROM users WHERE id = $1', [req.user.id])
+  })
+  req.logout((error) => {
+    if (error) return next(error)
+    req.session.destroy(() => {
+      res.clearCookie('connect.sid')
+      res.json({ success: true })
+    })
+  })
+})
+
 // Removes guest accounts older than a day (their pets and items go with them)
 export async function deleteOldGuests() {
   const { rowCount } = await pool.query(`DELETE FROM users WHERE is_guest AND created_at < NOW() - INTERVAL '24 hours'`)

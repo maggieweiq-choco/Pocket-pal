@@ -229,11 +229,11 @@ export default function PetHome() {
             <fieldset className="form-lock" disabled={busy}>
             <label>
               Name
-              <input value={editForm.name} maxLength={20} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} />
+              <input name="pet-name" value={editForm.name} maxLength={20} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} />
             </label>
             <label>
               Personality
-              <select value={editForm.personality} onChange={(e) => setEditForm({ ...editForm, personality: e.target.value })}>
+              <select name="personality" value={editForm.personality} onChange={(e) => setEditForm({ ...editForm, personality: e.target.value })}>
                 {personalities.map((p) => <option key={p}>{p}</option>)}
               </select>
             </label>

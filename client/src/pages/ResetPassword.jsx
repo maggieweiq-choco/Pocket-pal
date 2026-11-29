@@ -55,11 +55,11 @@ export default function ResetPassword() {
         <fieldset className="form-lock" disabled={busy}>
           <label>
             New password
-            <input type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+            <input name="new-password" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
           <label>
             Type it again
-            <input type="password" autoComplete="new-password" required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <input name="confirm-password" type="password" autoComplete="new-password" required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           </label>
           <small className="muted">At least 8 characters. This also logs you out on other devices.</small>
           {error && <p className="form-error" role="alert">{error}</p>}

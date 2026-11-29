@@ -66,7 +66,7 @@ export default function Shop() {
         </div>
         <label className="sort">
           <span className="sr-only">Sort</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+          <select name="sort" value={sort} onChange={(e) => setSort(e.target.value)}>
             {SORTS.map(([value, label]) => <option key={value} value={value}>Sort: {label}</option>)}
           </select>
         </label>

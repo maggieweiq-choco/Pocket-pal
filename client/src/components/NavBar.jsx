@@ -76,7 +76,7 @@ export default function NavBar() {
             <span className="nav-username">{user.username}</span>
             {user.is_guest && (
               <button className="btn btn-small btn-primary" onClick={() => setSaving(true)} title="Demo accounts are removed after a day">
-                💾 Save progress
+                💾<span className="hide-small"> Save progress</span>
               </button>
             )}
             <button className="btn btn-small" disabled={loggingOut || busy} onClick={() => { setLoggingOut(true); logout() }}>

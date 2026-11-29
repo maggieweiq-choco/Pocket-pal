@@ -172,11 +172,11 @@ export default function Cafe() {
             <div className="form-row">
               <label>
                 Name
-                <input value={form.name} maxLength={30} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Matcha Cake" />
+                <input name="item-name" value={form.name} maxLength={30} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Matcha Cake" />
               </label>
               <label>
                 Type
-                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                <select name="category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                   <option value="food">Food</option>
                   <option value="drink">Drink</option>
                 </select>
@@ -184,12 +184,12 @@ export default function Cafe() {
             </div>
             <label>
               Price (5–200 coins)
-              <input type="number" min={5} max={200} value={form.price} onChange={numberField('price')} />
+              <input name="price" type="number" min={5} max={200} value={form.price} onChange={numberField('price')} />
             </label>
             <div className="form-row three">
-              <label>Hunger +<input type="number" min={0} max={50} value={form.hunger_effect} onChange={numberField('hunger_effect')} /></label>
-              <label>Energy +<input type="number" min={0} max={50} value={form.energy_effect} onChange={numberField('energy_effect')} /></label>
-              <label>Happiness +<input type="number" min={0} max={50} value={form.happiness_effect} onChange={numberField('happiness_effect')} /></label>
+              <label>Hunger +<input name="hunger" type="number" min={0} max={50} value={form.hunger_effect} onChange={numberField('hunger_effect')} /></label>
+              <label>Energy +<input name="energy" type="number" min={0} max={50} value={form.energy_effect} onChange={numberField('energy_effect')} /></label>
+              <label>Happiness +<input name="happiness" type="number" min={0} max={50} value={form.happiness_effect} onChange={numberField('happiness_effect')} /></label>
             </div>
             <div className="photo-field">
               <span>Photo (optional)</span>
@@ -203,7 +203,7 @@ export default function Cafe() {
                   <div className="button-row">
                     <label className="btn btn-small file-btn">
                       {form.image_url ? 'Change photo' : 'Upload photo'}
-                      <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={uploadPhoto} hidden />
+                      <input name="photo" type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={uploadPhoto} hidden />
                     </label>
                     {form.image_url && (
                       <button type="button" className="btn btn-small" onClick={() => setForm({ ...form, image_url: null })}>Remove</button>

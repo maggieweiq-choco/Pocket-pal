@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // The Pocket Pal game (src/game, built as /game.html) runs in this frame.
 // The game talks to the server on its own (same site, so the login cookie is sent);
@@ -16,6 +16,20 @@ export default function GameFrame({ petId, frameRef, onPet, onOpen }) {
   const handlers = useRef({ onPet, onOpen })
   handlers.current = { onPet, onOpen }
 
+  // "Full screen": the frame covers the whole window (handy on phones). Only the CSS changes,
+  // so the game keeps running. (iPhone Safari has no real fullscreen for page elements.)
+  const [expanded, setExpanded] = useState(false)
+  useEffect(() => {
+    if (!expanded) return
+    const onKey = (e) => e.key === 'Escape' && setExpanded(false)
+    window.addEventListener('keydown', onKey)
+    document.body.classList.add('no-scroll')
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.classList.remove('no-scroll')
+    }
+  }, [expanded])
+
   useEffect(() => {
     function onMessage(event) {
       if (event.origin !== window.location.origin || event.data?.source !== FROM_GAME) return
@@ -27,8 +41,17 @@ export default function GameFrame({ petId, frameRef, onPet, onOpen }) {
   }, [])
 
   return (
-    <section className="game-frame">
+    <section className={`game-frame ${expanded ? 'expanded' : ''}`}>
       <iframe ref={frameRef} src={`/game.html?pet=${petId}`} title="Pocket Pal game" />
+      <button
+        className="game-expand"
+        onClick={() => setExpanded(!expanded)}
+        aria-label={expanded ? 'Exit full screen' : 'Full screen'}
+        title={expanded ? 'Exit full screen (Esc)' : 'Full screen'}
+      >
+        {expanded ? '✕' : '⤢'}
+      </button>
+      {expanded && <p className="rotate-hint">↻ Turn your phone sideways for a bigger room</p>}
     </section>
   )
 }

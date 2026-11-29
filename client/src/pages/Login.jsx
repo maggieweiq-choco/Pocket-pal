@@ -119,12 +119,12 @@ export default function Login({ message = 'Log in to adopt a pet and take care o
           <fieldset className="form-lock" disabled={busy}>
             <label>
               Email
-              <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
             {signingUp && (
               <label>
                 Username
-                <input
+                <input name="username"
                   autoComplete="username"
                   required
                   minLength={3}
@@ -149,7 +149,7 @@ export default function Login({ message = 'Log in to adopt a pet and take care o
             {!forgot && (
               <label>
                 Password
-                <input
+                <input name="password"
                   type="password"
                   autoComplete={signingUp ? 'new-password' : 'current-password'}
                   required
