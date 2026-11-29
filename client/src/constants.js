@@ -82,3 +82,40 @@ export function effectChips(item) {
     .filter(([, value]) => value)
     .map(([stat, value]) => `${value > 0 ? '+' : ''}${value} ${stat}`)
 }
+
+// What raises each stat, shown when you hover a stat bar on the pet's home.
+// Numbers match server/config/gameActions.js (furniture, mini games) and server/config/data.js (café, activities).
+export const STAT_HINTS = {
+  hunger: [
+    '🍔 Cook a burger at the stove (mini game)',
+    '🧊 Eat something from the fridge',
+    '🍅 Grow and pick tomatoes in the garden',
+    '☕ Café: Pancakes +30, Onigiri +20'
+  ],
+  energy: [
+    '🛏️ Nap in the bed (bedroom), up to +45',
+    '🌳 Lie under the apple tree and watch the sky',
+    '🛋️ Rest on the sofa or armchair',
+    '☕ Café: Iced Latte +25, Berry Smoothie +15',
+    'Going out and the swing use energy'
+  ],
+  happiness: [
+    '🛋️ Sofa or armchair +20, bookshelf or aquarium +15',
+    '🎣 Fish in the pond or wash dishes at the kitchen sink (mini games)',
+    '📔 Write in the diary at the bedroom desk',
+    '🌳 Swing on the apple tree in the garden',
+    '🎵 Listen together +5 (once every 30 min)',
+    '🍰 Café: Strawberry Cake +20'
+  ],
+  hygiene: [
+    '🚿 Take a shower (bathroom), up to +45',
+    '🧼 Wash your hands at the bathroom sink (mini game)',
+    '🚽 Use the toilet +10'
+  ],
+  xp: [
+    'Earn XP by going out (Go Out page):',
+    '💼 Part-time Job +20 · 🌾 Farm +15',
+    '🎣 Fish at the Lake +10 · 🧺 Picnic +5',
+    'Every 100 XP = level up and +10 happiness'
+  ]
+}

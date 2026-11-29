@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
-import { EDIBLE_CATEGORIES, MOODS, effectChips, itemEmoji, wornItems } from '../constants'
+import { EDIBLE_CATEGORIES, MOODS, STAT_HINTS, effectChips, itemEmoji, wornItems } from '../constants'
 import GameFrame, { sendToGame } from '../components/GameFrame'
 import PalLayers from '../components/PalLayers'
 import StatBar from '../components/StatBar'
@@ -152,36 +152,9 @@ export default function PetHome() {
   return (
     <>
       <div className="home-layout">
-        {/* The room gets most of the screen; everything else sits in the side panel */}
-        <GameFrame petId={pet.id} frameRef={gameRef} onPet={setPet} onOpen={openFromGame} />
-
-        {/* Side dock: two tabs on the right edge. Hover to peek, click to keep a panel open.
-            Both panels stay mounted, so the Spotify player keeps playing while hidden. */}
-        <aside className="dock" onMouseLeave={closeSoon} onMouseEnter={cancelClose}>
-          <div className="dock-tabs">
-            <button
-              className={`dock-tab ${shown === 'pet' ? 'active' : ''}`}
-              aria-expanded={shown === 'pet'}
-              aria-label={`${pet.name}'s stats`}
-              title={`${pet.name}'s stats`}
-              onMouseEnter={() => peek('pet')}
-              onClick={() => pin('pet')}
-            >
-              🐾<span className="dock-badge">{mood.emoji}</span>
-            </button>
-            <button
-              className={`dock-tab ${shown === 'music' ? 'active' : ''}`}
-              aria-expanded={shown === 'music'}
-              aria-label="Mood music"
-              title="Mood music"
-              onMouseEnter={() => peek('music')}
-              onClick={() => pin('music')}
-            >
-              🎵
-            </button>
-          </div>
-
-          <section className={`dock-panel home-hud ${shown === 'pet' ? 'open' : ''}`} onMouseEnter={cancelClose}>
+        <div className="home-stage">
+          {/* Stats bar right above the room, so they're always in view while playing */}
+          <section className="home-hud">
             <div className="hud-pet">
               <span className="hud-avatar"><PalLayers sheetUrl={pet.sheet_url} items={wornItems(pet)} /></span>
               <div>
@@ -193,17 +166,36 @@ export default function PetHome() {
               </div>
             </div>
             <div className="hud-stats">
-              <StatBar label="🍙 Hunger" value={pet.hunger} />
-              <StatBar label="⚡ Energy" value={pet.energy} />
-              <StatBar label="💖 Happy" value={pet.happiness} />
-              <StatBar label="🫧 Hygiene" value={pet.hygiene ?? 0} />
-              <StatBar label="⭐ XP" value={pet.xp} max={pet.xp_per_level} kind="xp" />
+              <StatBar label="🍙 Hunger" value={pet.hunger} hints={STAT_HINTS.hunger} />
+              <StatBar label="⚡ Energy" value={pet.energy} hints={STAT_HINTS.energy} />
+              <StatBar label="💖 Happy" value={pet.happiness} hints={STAT_HINTS.happiness} />
+              <StatBar label="🫧 Hygiene" value={pet.hygiene ?? 0} hints={STAT_HINTS.hygiene} />
+              <StatBar label="⭐ XP" value={pet.xp} max={pet.xp_per_level} kind="xp" hints={STAT_HINTS.xp} />
             </div>
             <div className="hud-actions">
               <button className="btn btn-small" disabled={modal !== null || busy} onClick={openEdit}>Edit</button>
               <button className="btn btn-small" disabled={modal !== null || busy} onClick={() => setModal('release')}>Release</button>
             </div>
           </section>
+
+          <GameFrame petId={pet.id} frameRef={gameRef} onPet={setPet} onOpen={openFromGame} />
+        </div>
+
+        {/* Music dock on the right edge. Hover to peek, click to keep it open.
+            The panel stays mounted, so the Spotify player keeps playing while hidden. */}
+        <aside className="dock" onMouseLeave={closeSoon} onMouseEnter={cancelClose}>
+          <div className="dock-tabs">
+            <button
+              className={`dock-tab ${shown === 'music' ? 'active' : ''}`}
+              aria-expanded={shown === 'music'}
+              aria-label="Mood music"
+              title="Mood music"
+              onMouseEnter={() => peek('music')}
+              onClick={() => pin('music')}
+            >
+              🎵
+            </button>
+          </div>
 
           <section className={`dock-panel card card-compact music-card ${shown === 'music' ? 'open' : ''}`} onMouseEnter={cancelClose}>
             <div className="card-header">
