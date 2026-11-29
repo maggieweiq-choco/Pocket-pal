@@ -177,3 +177,9 @@ The live site runs as one free **Render** Web Service (Express serves the API an
 Every push to `main` redeploys automatically.
 
 </details>
+
+---
+
+## License
+
+[MIT](LICENSE) © 2026 Ziqi Wei and Borys Solorzano

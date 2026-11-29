@@ -1,6 +1,7 @@
 {
   "name": "pocketpal",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "install:all": "npm install && npm install --prefix server && npm install --prefix client",
