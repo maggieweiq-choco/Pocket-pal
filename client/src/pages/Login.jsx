@@ -1,8 +1,67 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PalLayers from '../components/PalLayers'
+import { useApp } from '../AppContext'
 
 // Shown to logged-out visitors, and in place of any page that needs a login
 export default function Login({ message = 'Log in to adopt a pet and take care of it.' }) {
+  const { loadUser } = useApp()
+  const [mode, setMode] = useState('login') // 'login', 'register', or 'forgot'
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [username, setUsername] = useState('')
+  const [nameStatus, setNameStatus] = useState(null) // null, 'checking', 'available', 'taken', 'invalid'
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState(false) // "forgot password" email requested
+
+  const signingUp = mode === 'register'
+  const forgot = mode === 'forgot'
+  const switchTo = (next) => { setMode(next); setError(''); setSent(false) }
+
+  // While signing up, check the username as the user types (after a short pause)
+  useEffect(() => {
+    if (!signingUp || !username.trim()) {
+      setNameStatus(null)
+      return
+    }
+    setNameStatus('checking')
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/auth/username-available?username=${encodeURIComponent(username.trim())}`)
+        const data = await response.json()
+        setNameStatus(data.invalid ? 'invalid' : data.available ? 'available' : 'taken')
+      } catch {
+        setNameStatus(null)
+      }
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [username, signingUp])
+
+  async function submit(event) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      const response = await fetch(`/auth/${mode}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(forgot ? { email } : signingUp ? { email, username, password } : { email, password })
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'Something went wrong')
+      if (forgot) {
+        setSent(true)
+        setBusy(false)
+        return
+      }
+      await loadUser() // the session cookie is set; the page re-renders as logged in
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+
   return (
     <section className="login-card card">
       <div className="login-sprites" aria-hidden="true">
@@ -18,8 +77,83 @@ export default function Login({ message = 'Log in to adopt a pet and take care o
       </div>
       <h1>PocketPal 🐾</h1>
       <p className="muted">{message}</p>
+
+      {forgot && <p className="login-hint">Enter your email and we'll send you a link to set a new password.</p>}
+
+      {forgot && sent ? (
+        <p className="login-sent" role="status">
+          📬 If there's an account for <strong>{email}</strong>, a reset link is on its way. Check your inbox (and spam).
+        </p>
+      ) : (
+        <form className="login-form" onSubmit={submit}>
+          <fieldset className="form-lock" disabled={busy}>
+            <label>
+              Email
+              <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </label>
+            {signingUp && (
+              <label>
+                Username
+                <input
+                  autoComplete="username"
+                  required
+                  minLength={3}
+                  maxLength={20}
+                  pattern="[A-Za-z0-9_\-]{3,20}"
+                  title="3–20 characters: letters, numbers, _ or -"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
+                {nameStatus && (
+                  <small className={`name-status name-${nameStatus}`}>
+                    {{
+                      checking: 'Checking…',
+                      available: '✓ Available',
+                      taken: '✗ That username is taken',
+                      invalid: '3–20 characters: letters, numbers, _ or -'
+                    }[nameStatus]}
+                  </small>
+                )}
+              </label>
+            )}
+            {!forgot && (
+              <label>
+                Password
+                <input
+                  type="password"
+                  autoComplete={signingUp ? 'new-password' : 'current-password'}
+                  required
+                  minLength={signingUp ? 8 : undefined}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </label>
+            )}
+            {signingUp && <small className="muted">At least 8 characters.</small>}
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button className="btn btn-primary btn-github" type="submit">
+              {busy ? 'One moment…' : forgot ? 'Send reset link' : signingUp ? 'Create account' : 'Log in'}
+            </button>
+          </fieldset>
+        </form>
+      )}
+
+      <div className="login-links">
+        {mode === 'login' && (
+          <>
+            <button type="button" className="login-switch" onClick={() => switchTo('register')}>New here? Create an account</button>
+            <button type="button" className="login-switch" onClick={() => switchTo('forgot')}>Forgot password?</button>
+          </>
+        )}
+        {mode !== 'login' && (
+          <button type="button" className="login-switch" onClick={() => switchTo('login')}>← Back to log in</button>
+        )}
+      </div>
+
+      <div className="login-divider"><span>or</span></div>
+
       {/* A normal link (not fetch): the browser has to leave for GitHub's login page */}
-      <a className="btn btn-primary btn-github" href="/auth/github">🔒 Log in with GitHub</a>
+      <a className="btn btn-github" href="/auth/github">Continue with GitHub</a>
       <Link className="login-gallery" to="/pets">Or just browse the pet gallery →</Link>
     </section>
   )

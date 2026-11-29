@@ -22,8 +22,8 @@ async function verify(accessToken, refreshToken, profile, callback) {
       return callback(null, user)
     }
 
-    // Usernames are unique; if a sample user already has this name, add the GitHub id
-    const taken = await pool.query('SELECT 1 FROM users WHERE username = $1', [login])
+    // Usernames are unique (ignoring case); if someone already has this name, add the GitHub id
+    const taken = await pool.query('SELECT 1 FROM users WHERE lower(username) = lower($1)', [login])
     const username = taken.rowCount ? `${login}-${id}` : login
     const { rows: [newUser] } = await pool.query(
       `INSERT INTO users (github_id, username, avatar_seed, avatar_url)

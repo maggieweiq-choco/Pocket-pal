@@ -7,6 +7,8 @@ async function request(path, { method = 'GET', body } = {}) {
   if (response.status === 204) return null
 
   const data = await response.json().catch(() => ({}))
+  // Logged out on the server (e.g. the session expired): let the app re-check and show the login page
+  if (response.status === 401) window.dispatchEvent(new Event('pocketpal:logged-out'))
   if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`)
   return data
 }

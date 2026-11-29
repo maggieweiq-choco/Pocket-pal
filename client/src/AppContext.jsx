@@ -66,6 +66,13 @@ export function AppProvider({ children }) {
     loadUser()
   }, [loadUser])
 
+  // Any API call that comes back 401 means the session is gone: re-check who is logged in
+  useEffect(() => {
+    const recheck = () => loadUser()
+    window.addEventListener('pocketpal:logged-out', recheck)
+    return () => window.removeEventListener('pocketpal:logged-out', recheck)
+  }, [loadUser])
+
   const logout = useCallback(async () => {
     await fetch('/auth/logout').catch(() => {})
     setPetId(null)

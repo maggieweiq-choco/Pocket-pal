@@ -22,7 +22,7 @@ export default function PetLayout() {
   }, [petId, isMine, refreshPet, setPetId])
 
   if (user === undefined) return <Spinner />
-  if (!user) return <Login message="Log in with GitHub to visit your pet." />
+  if (!user) return <Login message="Log in to visit your pet." />
   if (!isMine) {
     return (
       <section className="empty-state">

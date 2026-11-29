@@ -48,7 +48,8 @@ export default function NavBar() {
       </nav>
       <div className="nav-right">
         {pet && <span className="coin-pill">🪙 {pet.coins} coins</span>}
-        {user && <button className="btn btn-small" disabled={confirming || busy || loggingOut} onClick={() => setConfirming(true)}>Reset Data</button>}
+        {/* Wipes everyone's data, so it only shows in local development (the server blocks it in production too) */}
+        {user && import.meta.env.DEV && <button className="btn btn-small" disabled={confirming || busy || loggingOut} onClick={() => setConfirming(true)}>Reset Data</button>}
         {user ? (
           <span className="nav-user">
             {user.avatar_url && <img className="nav-avatar" src={user.avatar_url} alt="" />}
@@ -58,7 +59,7 @@ export default function NavBar() {
             </button>
           </span>
         ) : user === null ? (
-          <a className="btn btn-small btn-primary" href="/auth/github">Log in with GitHub</a>
+          <NavLink className="btn btn-small btn-primary" to="/">Log in</NavLink>
         ) : null}
       </div>
       {confirming && (

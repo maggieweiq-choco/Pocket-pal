@@ -1,14 +1,18 @@
 import { fileURLToPath } from 'node:url'
 import { pool, withTransaction } from './database.js'
+import { ensureSchema } from './migrate.js'
 import { items, activities, moodPlaylists, samplePets } from './data.js'
 
 const schema = `
-  DROP TABLE IF EXISTS rooms, journal_entries, pet_items, activities, mood_playlists, pets, items, users CASCADE;
+  DROP TABLE IF EXISTS auth_tokens, rooms, journal_entries, pet_items, activities, mood_playlists, pets, items, users CASCADE;
 
   CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     username TEXT UNIQUE NOT NULL,
     github_id BIGINT UNIQUE,
+    email TEXT UNIQUE,
+    password_hash TEXT,
+    session_epoch INTEGER NOT NULL DEFAULT 0,
     avatar_seed TEXT NOT NULL,
     avatar_url TEXT,
     city TEXT,
@@ -169,6 +173,7 @@ export async function resetDatabase() {
       )
     }
   })
+  await ensureSchema() // recreates the login token table
 }
 
 // Allow `npm run reset` to run this file directly

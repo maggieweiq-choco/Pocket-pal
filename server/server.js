@@ -1,6 +1,7 @@
 import './config/dotenv.js'
 import express from 'express'
 import session from 'express-session'
+import connectPgSimple from 'connect-pg-simple'
 import passport from 'passport'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -11,6 +12,7 @@ import { authRouter, spotifyApiRouter } from './routes/spotify.js'
 import authRoutes from './routes/auth.js'
 import { GitHub } from './config/auth.js'
 import { pool } from './config/database.js'
+import { ensureSchema } from './config/migrate.js'
 
 const PORT = process.env.PORT || 3001
 const app = express()
@@ -20,7 +22,11 @@ app.use(express.json())
 // Login sessions (GitHub OAuth through Passport)
 const production = process.env.NODE_ENV === 'production'
 if (production) app.set('trust proxy', 1) // Render sits behind a proxy; needed for secure cookies
+// Sessions live in Postgres, so logins survive restarts, deploys, and Render's free-tier sleep
+// (the default in-memory store forgets everyone each time the server restarts)
+const PgSession = connectPgSimple(session)
 app.use(session({
+  store: new PgSession({ pool, tableName: 'user_sessions', createTableIfMissing: true }),
   secret: process.env.SESSION_SECRET || 'pocketpal-dev-secret',
   resave: false,
   saveUninitialized: false,
@@ -30,15 +36,17 @@ app.use(passport.initialize())
 app.use(passport.session())
 passport.use(GitHub)
 
-// Only the user id goes in the session; the user is reloaded on each request
-passport.serializeUser((user, done) => done(null, user.id))
-passport.deserializeUser(async (id, done) => {
+// The session stores the user id and the user's session_epoch; the user is reloaded on each request.
+// Raising session_epoch (e.g. after a password reset) logs that user out everywhere.
+passport.serializeUser((user, done) => done(null, { id: user.id, epoch: user.session_epoch ?? 0 }))
+passport.deserializeUser(async (data, done) => {
+  const { id, epoch } = typeof data === 'number' ? { id: data, epoch: 0 } : data // older sessions stored just the id
   try {
     const { rows: [user] } = await pool.query(
       `SELECT u.id, u.username, u.avatar_url, u.city, p.id AS pet_id
        FROM users u LEFT JOIN pets p ON p.user_id = u.id
-       WHERE u.id = $1`,
-      [id]
+       WHERE u.id = $1 AND u.session_epoch = $2`,
+      [id, epoch]
     )
     done(null, user ?? false) // false logs out a user that no longer exists (e.g. after Reset Data)
   } catch (error) {
@@ -68,6 +76,13 @@ app.use((error, req, res, next) => {
   console.error(error)
   res.status(500).json({ error: 'Something went wrong on the server' })
 })
+
+// Databases made before email login get the new columns and table (safe on every start)
+try {
+  await ensureSchema()
+} catch (error) {
+  console.error('Could not update the database schema:', error.message)
+}
 
 app.listen(PORT, () => {
   console.log(`🐾 PocketPal server listening on http://localhost:${PORT}`)

@@ -1,198 +1,161 @@
-# PocketPal
+# PocketPal 🐾
 
-CodePath WEB103 Final Project
+A full-stack virtual pet web app. Adopt a pixel-art pal, take care of it in a little 2.5D house, send it out to earn coins, and spend those coins at the café and the shop. The world follows real life: your local weather changes what your pet can do, and Spotify plays music that fits its mood.
 
-Designed and developed by: Ziqi Wei, Borys Solorzano, Rashidun Rithy
+**Stack:** React · Vite · Phaser 4 · TypeScript · Node.js · Express · PostgreSQL · GitHub OAuth · Render
 
-🔗 Link to deployed app:
+<!-- 🔗 Live demo: add the Render URL here once it's deployed -->
 
-## About
+![Your pet's house](<pet's house.gif>)
 
-### Description and Purpose
+---
 
-PocketPal is a full-stack virtual pet web app inspired by the classic
-Tamagotchi. Each user adopts a pet and keeps it healthy and happy by managing
-its hunger, energy, happiness, and coins.
+## How it works
 
-PocketPal turns pet care into a small life simulation. Pets can go out to
-farm, fish, or work part-time to earn coins, but every trip costs energy.
-With the coins they earn, users can visit the café to buy snacks and drinks
-that restore their pet's stats, or visit the shop to buy outfits and dress
-their pet up in the wardrobe. The world reacts to real life: the app uses the
-user's real local weather to change which activities are available and how
-rewarding they are, and it plays music on Spotify that matches the pet's mood.
+Think Tamagotchi, but in your browser.
 
-The purpose of PocketPal is to give users a light, cozy daily habit: check in
-on a pet, make small decisions about how to spend energy and money, and watch
-the pet grow over time.
+Your pet has four needs: **hunger, energy, happiness, and hygiene**. They slowly drop over real time, even when the tab is closed. Come back after a few hours and your pal will be hungry, sleepy, or in need of a shower.
 
+To take care of it, you spend **energy** to earn **coins**, then spend coins on what your pet needs:
 
-### Inspiration
+```
+ go out (farm / fish / work)  →  earn coins, crops, XP
+          ↓
+ café → food & drinks         →  fill hunger and energy
+ shop → hats, tops, bottoms   →  dress your pet up
+          ↓
+ back home: eat, nap, shower, play mini games
+```
 
-Our inspiration comes from the Tamagotchi toys many of us grew up with, and
-from cozy life-sim games like Animal Crossing and Stardew Valley. We loved the
-feeling of taking care of something small every day and the simple loop of
-working, earning, and spending.
+Every choice moves the numbers, and there's never quite enough energy for everything. Real weather and mood music make each visit feel a little different.
 
-We wanted to bring that loop to the web and connect it to the real world. Using
-real weather makes every day in PocketPal feel different, and matching music to
-the pet's mood makes the pet feel more alive. Building a game economy, where
-coins go up and down based on user choices, was also a fun way for us to practice
-database relationships and data validation.
-
-
-## Tech Stack
-
-Frontend: React, Vite, React Router, HTML, and CSS
-
-Game: Phaser 4 and TypeScript (the Pocket Pal house, shown inside the pet page)
-
-Backend: Node.js, Express, and PostgreSQL
-
-External APIs:
-
-- [Open-Meteo](https://open-meteo.com/) – real-time weather (free, no API key)
-- [Spotify Web API](https://developer.spotify.com/documentation/web-api) – mood-based playlists and playback
-- [DiceBear](https://www.dicebear.com/) – generated pixel-art avatars for pet owners
-- [Cloudinary](https://cloudinary.com/) – cloud storage for photos users upload for café items
+---
 
 ## Features
 
-### ✅ Adopt and Manage a Pet
+### Adopt and manage a pet
+Pick one of four characters (axolotl, bunny, cat, or dog, all drawn by our team), then give it a name and a personality. Every new pet gets a starter kit: 100 coins, a Yellow Tee, and some snacks in the fridge. You can rename your pet or release it later; a confirmation step comes first.
 
-Users adopt a pet by choosing a character (an axolotl, bunny, cat, or dog, all drawn by our team) and giving it a name and personality. The pet looks like its character everywhere: in the game, the gallery, the shop, and the wardrobe.
+![Adopt and manage](Adopt&manage.gif)
 
-- **Starter kit:** every new pet automatically gets 100 coins, a Yellow Tee, and a few snacks in the fridge.
-- Users can rename their pet or change its personality.
-- Users can release (delete) their pet. A confirmation modal appears first to prevent accidents.
+### A house you can walk around in
+Home is a 2.5D pixel-art house made in Phaser, with four rooms connected by real doors. Walk by clicking or with WASD, and click any piece of furniture to use it.
 
-![alt text](Adopt&manage.gif)
+- **Living room & kitchen:** relax on the sofa, browse the bookshelf, or play the burger-cooking and dish-washing mini games. Food from the café waits in the fridge.
+- **Bedroom:** sleep to recharge, change outfits at the closet, and keep a diary at the desk.
+- **Bathroom:** a shower that fully refills hygiene, running water, curtain, and all.
+- **Garden:** grow tomatoes from seed. Each plant asks for a bit of care before its next growth stage. There's also a fishing pond and an apple tree to nap under, where the sky shifts with the actual time of day.
 
-### ✅ Your Pet's House
+Your pet doesn't just stand still. If you stop clicking, it finds small chores around the house on its own, and when one of its stats runs low, an icon appears over its head so you know what it needs.
 
-The pet lives in the Pocket Pal game, a 2.5D pixel-art house (living room & kitchen, bedroom, bathroom, and garden) built with Phaser and shown right on the pet page. The page above it shows the pet's level, coins, mood, and its hunger, energy, happiness, and **hygiene**.
+### Go out, with real weather
+Send your pet to farm, fish, or work a part-time job. Each trip costs energy and earns coins, crops, or XP. The app reads your local weather from Open-Meteo: rain makes crops grow faster, sunny days give a fishing bonus, and storms keep everyone home.
 
-- Click to walk (or use WASD). Clicking furniture walks the pet over and changes its stats: the sofa, TV and bookshelf fill happiness, the bed restores energy, and the toilet and shower fill hygiene.
-- Mini games: cook a burger at the stove, wash the dishes, wash your hands, go fishing, care for garden plants, and watch the sky.
-- The fridge holds the food bought at the café. The closet holds the clothes bought at the shop.
-- Everything is saved on the server: every stat change goes through the API, which checks it, and stats drop in real time, even while the user is away.
+![Go out with real weather](<go out with real weather.gif>)
 
-![alt text](<pet's house.gif>)
+### Café with custom menu items
+Spend coins on food and drinks that restore your pet's stats. Users can add their own menu items, such as "Matcha Cake: +20 energy for 30 coins", with a photo stored on Cloudinary.
 
-### ✅ Go Out with Real Weather
+![Café and custom menu](<cafe&costom menu.gif>)
 
-Users send their pet out to farm, fish, or work a part-time job. Each activity costs energy and rewards coins, crops, or experience. A pet cannot go out without enough energy.
+### Shop and wardrobe
+Buy hats, tops, and bottoms, and see them on your pet right away. You can filter by slot and sort by price or name. The wardrobe tracks how many of each item you own, and from there you can equip outfits, eat food, or sell things back.
 
-- The app uses the Open-Meteo API to get the user's real local weather.
-- Weather changes the world: rain makes crops grow faster, sunny days give a fishing bonus, and storms keep the pet at home.
+![Shop and wardrobe](shop&wardrobe.gif)
 
-![alt text](<go out with real weather.gif>)
+### Mood music with Spotify
+The pet's home plays a Spotify playlist that matches its current mood: upbeat when it's happy, calm when it's tired. Listening together gives +5 happiness, at most once every 30 minutes.
 
-### ✅ Café and Custom Menu Items
+![Mood music](<Mood Music.gif>)
 
-Users spend coins at the café on drinks and snacks that restore energy, hunger, or happiness. Food goes into the fridge in the pet's house, where the pet can eat it later.
+### Log in with email or GitHub
+Create an account with an email and password, or sign in with GitHub (OAuth through Passport). "Forgot password?" emails a reset link. The two kinds of accounts are separate: an email can be used once for email login, even if a GitHub account has the same address. Each account adopts one pet, and only its owner can take care of it. Anyone can browse the public Pet Gallery.
 
-- Users can create their own menu items, such as "Matcha Cake: +20 energy for 30 coins", and edit or delete the items they created.
-- Users can upload a photo for their custom item. The photo is stored on Cloudinary and shown on the menu card.
+![GitHub login](<Git Login .gif>)
 
-![alt text](<cafe&costom menu.gif>)
+---
 
-### ✅ Shop and Wardrobe
+## Engineering highlights
 
-Users buy clothes with their coins: hats and bows, tops, and bottoms. Every item is shown on the pet with the game's sprites. Items the pet cannot afford are disabled.
+The game runs in the browser, but the server and the database decide what's true. Here is how that works:
 
-- Users can filter shop items by slot (head, top, bottom) and sort them by price or name.
-- The wardrobe shows everything the pet owns with quantities. Users can equip or unequip outfits, eat food, and sell items (with a confirmation modal). Outfits can also be changed in the closet inside the game.
+- **Rules live in the database.** The schema uses `CHECK` constraints to keep stats between 0 and 100, coins at zero or above, name lengths within limits, and categories to a fixed list. Foreign keys use `CASCADE` or `SET NULL` on purpose. Even a buggy request can't save an impossible pet.
+- **Passwords are never stored.** Email accounts store a salted `scrypt` hash (Node's built-in crypto, no extra packages), compared in constant time. A wrong email and a wrong password get the same error message.
+- **Password reset links** are random, single-use, expire after an hour, and only their SHA-256 hash is stored. The reply to "Forgot password?" is the same whether or not the email has an account.
+- **Log out everywhere.** Each session stores a per-user counter. A password reset bumps the counter, which instantly ends every other session for that user, even with in-memory sessions.
+- **Transactions with row locks.** Every action that changes a pet (buying, selling, using an item, an activity, a game action) runs in one transaction that starts with `SELECT … FOR UPDATE`. Two clicks at the same moment can't spend the same coins twice.
+- **Stats drop based on time, without a cron job.** The server doesn't run a timer. Each time it loads a pet, it works out how much each stat should have dropped since the pet was last cared for, applies that, and caps time away at 12 hours. Stats are stored as `REAL` so they fall smoothly, and the API returns them rounded.
+- **The server never trusts the game.** The Phaser client sends something like "the player used the sofa", along with the effects it wants. The server checks the source against an allowlist and clamps each effect to its allowed range, so typing `+1000 hunger` into the console does nothing.
+- **Every action is logged.** Each change is recorded in a journal table with the coins and stats it changed. That gives a full history of the economy that's easy to analyze later; old habits from my data work.
+- **External APIs are handled defensively.** Weather results are cached for 10 minutes per location, requests time out after 5 seconds, and if the weather service fails the app falls back to sunny instead of breaking the page.
+- **Clear errors.** One central Express error handler turns Postgres errors into readable HTTP responses: a unique-constraint violation returns `409`, a failed check constraint returns `400`.
+- **One service to deploy.** In production, Express serves the built React app and the API from a single Render web service.
 
-![alt text](shop&wardrobe.gif)
+---
 
-### ✅ Mood Music with Spotify
+## Tech stack
 
-The pet's home plays a Spotify playlist that matches its current mood, such as an upbeat playlist when the pet is happy or a calm playlist when it is tired. Users can play it right on the page. Listening together gives the pet +5 happiness (once every 30 minutes).
+| Layer | Tools |
+|---|---|
+| Frontend | React 18, React Router, Vite, CSS |
+| Game | Phaser 4, TypeScript |
+| Backend | Node.js, Express 5, Passport (GitHub OAuth), express-session |
+| Database | PostgreSQL (`pg`) |
+| External APIs | [Open-Meteo](https://open-meteo.com/) (weather), [Spotify Web API](https://developer.spotify.com/documentation/web-api), [Cloudinary](https://cloudinary.com/) (image uploads), [DiceBear](https://www.dicebear.com/) (avatars) |
+| Hosting | Render |
 
-![alt text](<Mood Music.gif>)
+---
 
-### ✅ Log in with GitHub
-
-Users log in with their GitHub account (OAuth with Passport). Logged-out visitors see a landing page, and logged-in users see their GitHub avatar and username in the navbar with a Logout button. Each account adopts one pet, and only the owner can take care of it. Anyone can browse the Pet Gallery and filter or sort it.
-
-![alt text](<Git Login .gif>)
-
-### ✅ Input Validation
-
-The app validates data before saving it. For example, a pet name must be 1–20 characters, a pet cannot buy an item it cannot afford, a pet cannot start an activity without enough energy, and a custom café item must have a price between 5 and 200 coins.
-
-![alt text](<input Validation.gif>)
-
-### ✅ Reset Database
-
-Users can reset the database to its default state with sample pets, shop items, and activities.
-
-![alt text](Reset.gif)
-
-
-## Project Structure
+## Project structure
 
 ```
-client/              React website + the Pocket Pal game (one Vite project, two pages)
-  index.html         the website
-  game.html          the game page, shown in an iframe on the pet page
-  src/               React pages and components
-  src/game/          the Phaser game (TypeScript); src/game/CLAUDE.md explains it
-  public/assets/     game sprites; the website draws the pets from the same walk sheets
-server/              Express API + PostgreSQL
-  config/            schema and sample data (reset.js, data.js), game rules (gameActions.js)
-  controllers/       route handlers; the game uses /api/pets/:id/game*
-docs/game/           game art guides, axolotl designs, mockups, art tools
+client/              React site + the Phaser game (one Vite project, two pages)
+  src/pages/         Welcome, Gallery, PetHome, GoOut, Cafe, Shop, Wardrobe
+  src/components/    shared UI (stat bars, modals, toasts, sprites)
+  src/game/          the Phaser game in TypeScript (scenes, mini games, state)
+  public/assets/     sprite sheets, shared by the site and the game
+server/              Express API
+  config/            schema + seed data (reset.js, data.js), game rules (gameActions.js)
+  controllers/       route handlers
+  routes/            pets, items, auth, spotify
+  utils/             stat decay and mood, weather, Spotify, Cloudinary helpers
+planning/            user stories, wireframes, ER diagram
+docs/game/           pixel-art guides and palette
 ```
 
-## Installation Instructions
+---
 
-You need Node.js 20+ and a PostgreSQL database (local or on Render).
+## Run it locally
 
-1. Clone the repository and install everything:
+You'll need Node.js 20+ and a PostgreSQL database.
 
-   ```bash
-   git clone https://github.com/maggieweiq-choco/Capstone-Project_Web103.git
-   cd Capstone-Project_Web103
-   npm run install:all
-   ```
+```bash
+git clone https://github.com/maggieweiq-choco/Pocket-pal.git
+cd Pocket-pal
+npm run install:all
+cp server/.env.example server/.env   # then fill in the database settings
+npm run reset                        # create the tables and load sample data
+npm run dev                          # API on :3001, frontend on :5173
+```
 
-2. Copy `server/.env.example` to `server/.env` and fill in either `DATABASE_URL`
-   or the `PG*` variables for your database.
-3. For GitHub login, create an OAuth App at https://github.com/settings/developers with
-   - Homepage URL: `http://localhost:5173`
-   - Authorization callback URL: `http://localhost:5173/auth/github/callback`
+Open http://localhost:5173.
 
-   and put its `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `server/.env`.
-4. Create the tables and sample data:
+**Optional integrations** (put the keys in `server/.env`; the comments in `.env.example` explain each one):
 
-   ```bash
-   npm run reset
-   ```
+- **GitHub login:** create an OAuth App with callback URL `http://localhost:5173/auth/github/callback`.
+- **Spotify:** create an app with redirect URI `http://127.0.0.1:3001/auth/spotify/callback`.
+- **Cloudinary:** a free account enables photo uploads for café items.
+- **Email (password reset):** set `BREVO_API_KEY` or `RESEND_API_KEY`, plus `EMAIL_FROM`. Without them, emails are printed to the server console, which is handy for local testing.
 
-5. Start the backend (port 3001) and the frontend together:
+<details>
+<summary><b>Deploy on Render</b></summary>
 
-   ```bash
-   npm run dev
-   ```
-
-6. Open http://localhost:5173 and go to your pet: the game runs on the pet page. The frontend always uses port 5173 (GitHub sends you back there after login), so stop any other app using that port first.
-
-### Deploying on Render
-
-Create a PostgreSQL database and a Web Service on Render, then set the Web Service to:
+Create a PostgreSQL database and a Web Service on Render, then set:
 
 - **Build command:** `npm run build`
 - **Start command:** `npm start`
-- **Environment variables:**
-  - `DATABASE_URL` = the database's internal connection string
-  - `NODE_ENV` = `production` (needed for secure login cookies)
-  - `SESSION_SECRET` = any long random string
-  - `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` from a second GitHub OAuth App whose callback URL is
-    `https://<your-app>.onrender.com/auth/github/callback`
-  - `GITHUB_CALLBACK_URL` = that same callback URL
+- **Environment variables:** `DATABASE_URL` (the internal connection string), `NODE_ENV=production`, `SESSION_SECRET`, and `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` / `GITHUB_CALLBACK_URL` from a second OAuth App pointing to `https://<your-app>.onrender.com/auth/github/callback`.
 
-Express serves the built React app, so the whole site is one service. Run
-`npm run reset` once from the Render shell (or click **Reset Data** in the app)
-to load the sample data.
+Run `npm run reset` once from the Render shell to load the sample data. When the server starts it adds any new columns and tables an older database is missing, so updates never need a reset.
+
+</details>

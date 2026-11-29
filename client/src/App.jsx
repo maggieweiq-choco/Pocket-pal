@@ -9,6 +9,7 @@ import Cafe from './pages/Cafe'
 import Shop from './pages/Shop'
 import Wardrobe from './pages/Wardrobe'
 import Gallery from './pages/Gallery'
+import ResetPassword from './pages/ResetPassword'
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Welcome />} />
           <Route path="/adopt" element={<Welcome />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/pets" element={<Gallery />} />
           <Route path="/pets/:id" element={<PetLayout />}>
             <Route index element={<PetHome />} />

@@ -408,6 +408,17 @@ input:focus, select:focus { outline: 2px solid var(--primary); border-color: tra
 .login-sprites .pal-layers { height: 88px; }
 .btn-github { font-size: 1.05rem; padding: 0.7rem 1.4rem; }
 .login-gallery { font-size: 0.9rem; }
+.login-form { width: 100%; display: flex; flex-direction: column; gap: 0.75rem; text-align: left; }
+.login-form .btn { align-self: center; }
+.login-switch { background: none; border: 0; padding: 0; color: var(--primary-dark); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+.login-links { display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap; }
+.login-hint { margin: 0; font-size: 0.95rem; }
+.login-sent { margin: 0; padding: 0.75rem 1rem; border-radius: 10px; background: var(--surface-muted); }
+.name-status { font-weight: 600; font-size: 0.85rem; color: var(--muted); }
+.name-available { color: #2e8b57; }
+.name-taken { color: var(--danger); }
+.login-divider { width: 100%; display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 0.85rem; }
+.login-divider::before, .login-divider::after { content: ''; flex: 1; border-top: 1px solid currentColor; opacity: 0.4; }
 .nav-user { display: inline-flex; align-items: center; gap: 0.5rem; }
 .nav-avatar { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); }
 .nav-username { font-weight: 700; }

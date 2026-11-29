@@ -135,8 +135,12 @@ export async function getPlaylist(req, res) {
   res.json(playlist)
 }
 
-// POST /api/reset
+// POST /api/reset — wipes every account and pet, so it is off on the live site.
+// Local development only (or set ALLOW_DATA_RESET=true on purpose). `npm run reset` always works.
 export async function reset(req, res) {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DATA_RESET !== 'true') {
+    throw new HttpError(403, 'Resetting data is turned off on the live site')
+  }
   await resetDatabase()
   res.json({ message: 'Database reset to sample data' })
 }
