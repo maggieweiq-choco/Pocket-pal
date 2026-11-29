@@ -42,11 +42,8 @@ function validateCustomItem(body) {
   return { name, category: body.category, price, imageUrl, ...effects }
 }
 
-async function ownerOf(petId) {
-  const { rows: [pet] } = await pool.query('SELECT user_id FROM pets WHERE id = $1', [Number(petId) || 0])
-  if (!pet) throw new HttpError(400, 'A valid pet_id is required')
-  return pet.user_id
-}
+// Players can add up to this many café items each (keeps the shared menu tidy)
+export const MAX_CUSTOM_ITEMS = 5
 
 async function assertCreator(itemId, userId) {
   const { rows: [item] } = await pool.query('SELECT created_by FROM items WHERE id = $1', [Number(itemId) || 0])
@@ -74,10 +71,14 @@ export async function listItems(req, res) {
   res.json(rows)
 }
 
-// POST /api/items { pet_id, name, category, price, *_effect }
+// POST /api/items { name, category, price, *_effect } — the item belongs to the logged-in user
 export async function createItem(req, res) {
-  const userId = await ownerOf(req.body.pet_id)
+  const userId = req.user.id
   const item = validateCustomItem(req.body)
+  const { rows: [{ count }] } = await pool.query('SELECT COUNT(*)::int AS count FROM items WHERE created_by = $1', [userId])
+  if (count >= MAX_CUSTOM_ITEMS) {
+    throw new HttpError(400, `You can have up to ${MAX_CUSTOM_ITEMS} menu items. Delete one to add another.`)
+  }
   const { rows: [created] } = await pool.query(
     `INSERT INTO items (name, category, sold_at, price, sell_price, hunger_effect, energy_effect, happiness_effect, created_by, image_url)
      VALUES ($1, $2, 'cafe', $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
@@ -88,8 +89,7 @@ export async function createItem(req, res) {
 
 // PATCH /api/items/:id
 export async function updateItem(req, res) {
-  const userId = await ownerOf(req.body.pet_id)
-  await assertCreator(req.params.id, userId)
+  await assertCreator(req.params.id, req.user.id)
   const item = validateCustomItem(req.body)
   const { rows: [updated] } = await pool.query(
     `UPDATE items SET name = $2, category = $3, price = $4, sell_price = $5,
@@ -100,10 +100,9 @@ export async function updateItem(req, res) {
   res.json(updated)
 }
 
-// DELETE /api/items/:id?pet_id=1
+// DELETE /api/items/:id
 export async function deleteItem(req, res) {
-  const userId = await ownerOf(req.query.pet_id)
-  await assertCreator(req.params.id, userId)
+  await assertCreator(req.params.id, req.user.id)
   await pool.query('DELETE FROM items WHERE id = $1', [req.params.id])
   res.status(204).end()
 }

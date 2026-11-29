@@ -19,3 +19,13 @@ export const loginLimit = limiter(15, { skipSuccessfulRequests: true })
 
 // Creating things: 10 sign-ups, demo accounts or reset emails per hour
 export const createLimit = limiter(60)
+
+// Photo uploads: 20 per hour per account (each one lands in Cloudinary storage)
+export const uploadLimit = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: Math.max(max, 20),
+  keyGenerator: (req) => `user-${req.user.id}`,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many photo uploads. Please try again in an hour.' }
+})

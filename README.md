@@ -163,14 +163,17 @@ Open http://localhost:5173.
 - **Email (password reset):** set `BREVO_API_KEY` or `RESEND_API_KEY`, plus `EMAIL_FROM`. Without them, emails are printed to the server console, which is handy for local testing.
 
 <details>
-<summary><b>Deploy on Render</b></summary>
+<summary><b>Deploy (Render + Neon)</b></summary>
 
-Create a PostgreSQL database and a Web Service on Render, then set:
+The live site runs as one free **Render** Web Service (Express serves the API and the built React app), with the database on **Neon** (free Postgres that doesn't expire; Render's free Postgres is deleted after 30 days).
 
-- **Build command:** `npm run build`
-- **Start command:** `npm start`
-- **Environment variables:** `DATABASE_URL` (the internal connection string), `NODE_ENV=production`, `SESSION_SECRET`, and `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` / `GITHUB_CALLBACK_URL` from a second OAuth App pointing to `https://<your-app>.onrender.com/auth/github/callback`.
+1. **Database:** create a Neon project and copy its *pooled* connection string.
+2. **Load the tables once, from your computer:** put that string in `server/.env` as `DATABASE_URL`, then run `npm run reset`. (Render's free plan has no shell, so this step happens locally.) After that, the server adds any new columns and tables itself when it starts, so updates never need a reset.
+3. **Web Service** on Render, connected to this repo:
+   - **Build command:** `npm run build`
+   - **Start command:** `npm start`
+   - **Environment variables:** `DATABASE_URL` (the Neon string), `NODE_ENV=production`, `SESSION_SECRET` (any long random string), and `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` / `GITHUB_CALLBACK_URL` from a GitHub OAuth App whose callback is `https://<your-app>.onrender.com/auth/github/callback`. Optional: `BREVO_API_KEY` + `EMAIL_FROM` for password-reset emails, `CLOUDINARY_*` for photo uploads.
 
-Run `npm run reset` once from the Render shell to load the sample data. When the server starts it adds any new columns and tables an older database is missing, so updates never need a reset.
+Every push to `main` redeploys automatically.
 
 </details>

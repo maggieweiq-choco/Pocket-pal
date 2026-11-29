@@ -7,6 +7,13 @@ export function requireLogin(req, res, next) {
   next()
 }
 
+// Real accounts only (not demo guests): for things everyone else can see, like café items and photos
+export function requireMember(req, res, next) {
+  if (!req.user) throw new HttpError(401, 'Please log in first')
+  if (req.user.is_guest) throw new HttpError(403, 'Create an account (Save progress) to add your own menu items')
+  next()
+}
+
 // Only the pet's owner can take care of it, spend its coins, or release it
 export async function requireOwner(req, res, next) {
   if (!req.user) throw new HttpError(401, 'Please log in first')

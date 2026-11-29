@@ -67,7 +67,7 @@ export default function NavBar() {
             </NavLink>
           ) : null
         )}
-        {pet && <span className="coin-pill">🪙 {pet.coins} coins</span>}
+        {pet && <span className="coin-pill" title={`${pet.coins} coins`}>🪙 {pet.coins}</span>}
         {/* Wipes everyone's data, so it only shows in local development (the server blocks it in production too) */}
         {user && import.meta.env.DEV && <button className="btn btn-small" disabled={confirming || busy || loggingOut} onClick={() => setConfirming(true)}>Reset Data</button>}
         {user ? (

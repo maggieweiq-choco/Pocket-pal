@@ -1,6 +1,7 @@
 import './config/dotenv.js'
 import express from 'express'
 import session from 'express-session'
+import helmet from 'helmet'
 import connectPgSimple from 'connect-pg-simple'
 import passport from 'passport'
 import fs from 'node:fs'
@@ -16,6 +17,29 @@ import { ensureSchema } from './config/migrate.js'
 
 const PORT = process.env.PORT || 3001
 const app = express()
+
+// Security headers. The Content-Security-Policy lists every outside site the pages use;
+// anything else (e.g. a script someone manages to inject) is blocked by the browser.
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'], // React and the game set inline styles
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://api.dicebear.com', 'https://avatars.githubusercontent.com', 'https://res.cloudinary.com'],
+      mediaSrc: ["'self'", 'data:', 'blob:'],
+      connectSrc: ["'self'", 'https://api.bigdatacloud.net'], // place name for the weather chip
+      frameSrc: ["'self'", 'https://open.spotify.com'], // the game page + the Spotify player
+      frameAncestors: ["'self'"], // other sites can't put PocketPal in a frame (clickjacking)
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null
+    }
+  },
+  crossOriginEmbedderPolicy: false // the Spotify player and outside images aren't set up for it
+}))
 
 app.use(express.json())
 

@@ -1,108 +1,110 @@
-# Pocket Pal 🦎
+# The Pocket Pal house: how the game works
 
-> **Note:** this is the original README of the standalone game (repo `BSolo-io/Pal_game`).
-> The game now lives in `client/src/game/` and runs inside the PocketPal website, saving to the server.
-> See the main `README.md` and `client/src/game/CLAUDE.md`. The run/build steps below are out of date.
+This is the game part of PocketPal: the pixel-art house on each pet's home page, where the pet lives and you look after it. This page explains what players can do, how the game and the website fit together, and what the team can change without much effort. For setup and the tech stack, see the [main README](../../README.md).
 
-A cozy virtual pet you can visit any time, right in your browser.
-Look after **Pip** the axolotl — keep Hunger, Happiness, Energy and Hygiene up by clicking around the house.
+![Pip walking around the house](art/pip_walk_room.gif)
 
-Built with **Phaser 4**, **TypeScript** and **Vite**. Saves in your browser. No server needed.
+---
 
-## Run it
+## In one minute
 
-```bash
-npm install
-npm run dev
+- **One pet per account.** Players choose an axolotl, bunny, cat, or dog when they adopt.
+- **Four needs:** Hunger, Energy, Happiness, and Hygiene, each from 0 to 100. A new pet starts at 80 in each.
+- **Needs drop in real time**, even when the tab is closed. Come back after a few hours and the pet will want something.
+- **The player helps by using things in the house.** Click the floor to walk, click furniture to use it. Some furniture opens a short mini game.
+- **The pet never dies.** At 0 it just looks sad and shows what it needs. Time away counts for at most 12 hours, so a week away isn't punished more than an overnight absence.
+
+## The daily loop
+
 ```
-Open the link it prints (usually http://localhost:5173).
-
-## How to play
-- **Click the floor** to walk, or use **WASD / arrow keys**. **Click things** to use them (or walk up and press **E** / Space). **Hover** to see what they do.
-- Walk into a door with the keys to go through it.
-- Leave Pip alone for about 25 seconds and it potters around doing little chores (dusting, fluffing pillows…).
-- In the **shower**, Pip steps inside (behind the curtain and glass) and takes its clothes off; they go back on after.
-- **Doors** connect the rooms like a real house:
-  - Living room → **garden**: the door in the middle of the back wall (the garden is behind the house).
-  - Living room → **bathroom**: the door on the left wall.
-  - Living room → **bedroom**: the door on the right wall.
-  - Back to the living room: the bathroom's right-wall door, the bedroom's left-wall door, or the mat with the arrow at the front of the garden.
-- **Closet** (bedroom): pick a hat/bow, a top and a bottom for Pip.
-- **Garden:**
-  - **Swing** (on the apple tree): swing for a bit — +Happiness.
-  - **Apple tree:** lie down and watch the sky (clouds by day, a sunset in the evening, stars at night — uses your real clock) — +Energy, +Happiness.
-  - **Pond:** fishing, Stardew-style. Hold the mouse (or Space) to lift the green bar and keep the fish in it until the meter fills.
-  - **6 garden plots** (3 left, 3 right): click an empty one to plant a tomato seed. When a plant shows a **!** it needs you:
-    water it, trim its brown leaves, or play it a little song. Each care makes it grow (seed → sprout → young → tomatoes).
-    Pick the tomatoes for +Hunger. Seeds are free for now — later they come from storage / the shop.
-- When a stat gets low, a thought bubble shows what Pip needs.
-- Close the tab and come back later — stats drop for the time you were away.
-
-**Demo controls** (bottom right, press **H** to hide):
-- **Fast time** — stats drop 240× faster, so you can see it during a presentation.
-- **+8 hours** — pretend 8 hours went by.
-- **Reset save** — start over (click twice).
-
-## Team guide
-
-### Edit the pixel art
-Every sprite is a PNG in `public/assets/sprites/` (the file name is the sprite's name).
-1. Open the PNG in Piskel, Pixelorama or Aseprite. Load the palette `docs/art/pocket-pal-palette.gpl`.
-2. Draw. **Keep the same width x height** (listed in `src/art/manifest.ts`). Room art is on a **32 x 32** grid.
-3. Save it back with the same name. Refresh the game — done. (A wrong size shows a warning in the browser console.)
-
-The side walls are made automatically from each room's `wall_*_upper` / `wall_*_lower` sprites,
-so redrawing those updates the side walls too. Side-wall doors are their own sprites:
-`door_side_left.png` / `door_side_right.png` (13 × 99): the front door (`door.png`) turned sideways — same
-four panels and knob. `docs/art/tools/make_side_door.py` redraws them (and the slanted side mats).
-
-**2.5D wall furniture** (sofa, fridge, bed…) leans on the back wall and Pip can walk in front of it.
-If you change how far a piece sticks out, update its number in `src/data/wallItems.ts`.
-
-### The pal and outfits
-- `pal_walk.png` is a sprite sheet: 4 columns × 4 rows of **32 × 48** frames. Rows: down, left, right, up. See `docs/art/WALK-ANIMATION.md`.
-- An outfit is a sheet with the **same layout** (`outfit_<id>_walk.png`), drawn to sit on top of the pal frame by frame.
-- To add one: save the sheet, add it to `src/art/manifest.ts` (with `frame: [32, 48]`), then add it to `src/data/outfits.ts`
-  (name, slot `head` / `top` / `bottom`, and layer order). It shows up in the closet automatically.
-
-### Make a mini game
-1. Copy `src/minigames/WashDishesScene.ts` → `src/minigames/YourGameScene.ts`.
-2. Change the class name and the key in `super('YourGame')`.
-3. Build your game in `create()`. When it ends, call
-   `this.finish({ effects: { happiness: 10 }, message: 'Nice!' })`.
-4. Add your scene to `MINIGAME_SCENES` in `src/minigames/index.ts`.
-5. Point an item at it in `src/data/items.ts`: `minigame: 'YourGame'`.
-
-### Add an item or change a room
-1. Add the item to `ITEMS` in `src/data/items.ts` (name, texture, action, effects, durationMs).
-2. Place it in a room in `src/data/rooms.ts`: `{ item: 'yourItem', col: 4, row: 0 }`.
-   `col`/`row` are **floor tiles**; row 0 is the row against the back wall.
-3. Room size (`cols`, `rows`), floors, wall themes, wall decor and doors are all in the same file.
-   A door is `{ side: 'back' | 'front' | 'left' | 'right', at: <column or row>, to: '<room>' }`.
-   Side doors (`left` / `right`) need `at` ≥ 1 so the door fits on the wall. Door mats are added automatically.
-   Decor extras: `rows: 2` for art that reaches two floor rows (the L-counter), `hug: 'left' | 'right'`
-   to push something against a side wall (corner plants).
-4. Idle chores (what Pip does on its own) are listed in `CHORES` at the bottom of `src/data/items.ts`.
-
-### Change the balance
-All numbers (how fast stats drop, walking speed, etc.) are in `src/config.ts`.
-
-## Project structure
-```
-src/
-  config.ts              tuning numbers + house measurements
-  data/                  items, rooms, outfits (edit these to change the house)
-  state/GameState.ts     stats, time, outfit, saving, events
-  scenes/                Boot, Room, HUD (+ closet)
-  objects/Pal.ts         the pal (walk animation + outfit layers)
-  systems/sideWalls.ts   draws the angled side walls (and their doors)
-  minigames/             mini game base class + examples
-  art/                   PNG manifest + code fallbacks
-public/assets/sprites/   all PNG art
-docs/art/                art guides, axolotl designs, room mockups, palette
+   come back  →  needs have dropped, a thought bubble shows what the pet wants
+       ↓
+   look after it in the house  (bed, shower, sofa, mini games, fridge)
+       ↓
+   go out (website, "Go Out")  →  costs energy, earns coins and XP
+       ↓
+   spend coins (Café → food in the fridge, Shop → clothes in the closet)
 ```
 
-## Deploy
-`npm run build` creates `dist/` — upload that folder to **itch.io** (as an HTML game)
-or use the included GitHub Actions workflow to publish to **GitHub Pages** on every push to `main`
-(turn on Pages → Source: "GitHub Actions" in the repo settings).
+The house is where needs get filled. The website pages (Go Out, Café, Shop) are where coins are earned and spent.
+
+## What's in the house
+
+Four rooms connected by doors: **living room & kitchen**, **bedroom**, **bathroom**, and **garden**. Hovering over anything shows what it does.
+
+| Room | Thing | What the player does | Effect (most it can give) |
+|---|---|---|---|
+| Living room & kitchen | Stove | 🍔 Burger mini game | Hunger up to +40, depending on how well you cook |
+| | Kitchen sink | 🍽️ Dish-washing mini game | Happiness +25 |
+| | Fridge | Eat food bought at the Café | Depends on the food |
+| | Sofa / armchair + TV | Relax | Happiness +20, Energy +10 |
+| | Bookshelf | Read | Happiness +15, Energy +5 |
+| | Aquarium | Feed the fish ("pets of your pet"; they get hungry too) | Happiness +15 |
+| Bedroom | Bed | Nap | Energy +45 |
+| | Closet | Change outfit (clothes bought in the Shop) | Happiness +5 |
+| | Desk | 📔 Write a diary entry with mood stickers | Happiness +5 |
+| | Toy box | *Coming soon* | none |
+| Bathroom | Shower | Wash (the pet steps behind the curtain) | Hygiene +45 |
+| | Sink | 🧼 Hand-washing mini game | Hygiene +34 |
+| | Toilet | Use it | Hygiene +10 |
+| Garden | Garden plots (6) | Plant tomatoes, then water, trim, or sing to them when they show **!**, and pick them | Hunger +15 when picked |
+| | Pond | 🎣 Fishing mini game | Happiness +25 (uses a little energy) |
+| | Apple tree | Lie down and watch the sky (clouds, sunset, or stars, matching the real time of day) | Energy +15, Happiness +10 |
+| | Swing | Swing | Happiness +15 (uses a little energy) |
+
+## How it feels alive
+
+- **Thought bubbles.** When a need drops below 35, the pet's face changes and a bubble shows what it wants.
+- **Idle chores.** Leave the pet alone for about 25 seconds and it starts small chores on its own, like dusting the books or making the bed.
+- **Welcome back.** After time away, a card shows what changed while you were gone.
+- **Real-world touches** on the website around the game: the local weather (from the player's location, with their permission) changes what the pet can do when it goes out, and the music player matches the pet's mood.
+
+## How fast needs drop
+
+| Need | Points lost per hour | From full (100) to "low" (35) |
+|---|---|---|
+| Hunger | 6 | about 11 hours |
+| Happiness | 5 | about 13 hours |
+| Energy | 4 | about 16 hours |
+| Hygiene | 3 | about 22 hours |
+
+In practice, a player who checks in once or twice a day keeps the pet in good shape, which is the habit the game is designed around.
+
+## How the game and the website share data
+
+The game runs inside the pet's home page. It **does not keep its own copy of the important data**. The pet's needs, coins, clothes, and fridge contents live on the PocketPal server, the same data the website pages use. That gives three things:
+
+1. **Everything stays in sync.** Food bought at the Café shows up in the fridge right away, and clothes from the Shop show up in the closet.
+2. **Progress follows the account**, not the browser. Log in on another computer and the pet is the same.
+3. **It can't be cheated from the browser.** The game asks the server "the player used the shower". The server checks that this is a real action and caps the effect (the shower can give at most +45 hygiene, and nothing in the house can hand out coins). Coins only change through the website's Go Out, Café, and Shop pages.
+
+Things that only matter inside the game (garden plants, diary entries, fish hunger) are saved with the pet as well, automatically every 30 seconds and when the player leaves.
+
+## What the team can change easily
+
+| Change | Effort | Who |
+|---|---|---|
+| How much an action gives (e.g. bed gives +30 instead of +45) | Change one number in the game and the matching limit on the server | Developer, minutes |
+| How fast needs drop | One number per need | Developer, minutes |
+| Redraw a piece of furniture or a room | Replace the image file with the same size | Artist, no code |
+| New outfit in the Shop | New sprite sheet plus a short list entry | Artist + developer, about an hour |
+| New piece of furniture | Image, plus where it goes and what it does | Artist + developer, an hour or two |
+| New mini game | Copy an existing one and change it | Developer, half a day or more |
+| New pet character | A full walk animation sheet plus a list entry | Artist (most of the work) + developer |
+
+## Known gaps and ideas
+
+- **Toy box** is in the bedroom but not playable yet.
+- **Levelling up doesn't unlock anything** yet (it raises happiness once). Unlockable clothes, furniture, or rooms would give XP a purpose.
+- **Phones:** the house was designed for a mouse and keyboard and hasn't been tested on phones yet.
+- **No sound effects or music inside the game** itself (the website's Spotify player covers music).
+
+---
+
+## For developers and artists
+
+- **Code:** `client/src/game/` (Phaser 4 + TypeScript). Built together with the website by `npm run dev` / `npm run build` at the repo root, and served at `/game.html?pet=<id>`. `client/src/game/CLAUDE.md` has the architecture notes and conventions.
+- **Talking to the server:** only `state/GameState.ts` calls the server, through `net/server.ts`. The allowed actions and their limits are in `server/config/gameActions.js`; keep them in step with `client/src/game/data/items.ts` and `client/src/game/config.ts`.
+- **Furniture and rooms:** `client/src/game/data/items.ts` (what each thing does) and `data/rooms.ts` (what goes where, doors, floors).
+- **Balance:** `client/src/game/config.ts` (decay, timings, mood thresholds). The server uses the same decay numbers.
+- **Art:** sprites are PNGs in `client/public/assets/sprites/`. Guides in [`art/`](art/): [editing sprites](art/HOW-TO-EDIT-SPRITES.md), [2x room sprites](art/ROOM-SPRITES-2X.md), [walk animation](art/WALK-ANIMATION.md), and the palette (`pocket-pal-palette.gpl` for Aseprite, Piskel, or Pixelorama).

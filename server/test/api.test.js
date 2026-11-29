@@ -50,7 +50,8 @@ function client(base) {
     get: (path) => call('GET', path),
     post: (path, body = {}) => call('POST', path, body),
     put: (path, body) => call('PUT', path, body),
-    me: async () => (await call('GET', '/auth/login/success')).json.user
+    me: async () => (await call('GET', '/auth/login/success')).json.user,
+    cookie: () => cookie
   }
 }
 
@@ -158,6 +159,34 @@ describe('pets and coins', () => {
     const res = await c.put(`/api/pets/${pet.id}/location`, { latitude: 40.4862, longitude: -74.4518, city: 'New Brunswick' })
     assert.equal(res.status, 200)
     assert.equal(res.json.city, 'New Brunswick')
+  })
+})
+
+describe('custom café items', () => {
+  const item = (name) => ({ name, category: 'food', price: 10, hunger_effect: 5, energy_effect: 0, happiness_effect: 0 })
+
+  test('up to 5 per account', async () => {
+    const { c } = await signUpWithPet()
+    for (let i = 1; i <= 5; i++) assert.equal((await c.post('/api/items', item(`Snack ${i}`))).status, 201)
+    assert.equal((await c.post('/api/items', item('Snack 6'))).status, 400)
+  })
+
+  test("you can't change someone else's item, even with their pet id", async () => {
+    const { c: alice, pet: alicePet } = await signUpWithPet()
+    const { json: created } = await alice.post('/api/items', item('Alice Cake'))
+    const { c: bob } = await signUpWithPet()
+    const res = await fetch(`${server.base}/api/items/${created.id}?pet_id=${alicePet.id}`, {
+      method: 'DELETE', headers: { cookie: bob.cookie() }
+    })
+    assert.equal(res.status, 403)
+  })
+
+  test('demo guests cannot add items or upload photos', async () => {
+    const guest = client(server.base)
+    await guest.post('/auth/demo')
+    assert.equal((await guest.post('/api/items', item('Guest Pie'))).status, 403)
+    const upload = await fetch(`${server.base}/api/uploads`, { method: 'POST', headers: { cookie: guest.cookie(), 'Content-Type': 'image/png' }, body: Buffer.from([1, 2, 3]) })
+    assert.equal(upload.status, 403)
   })
 })
 

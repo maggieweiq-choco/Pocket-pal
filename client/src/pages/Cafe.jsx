@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { useApp } from '../AppContext'
+
+const MAX_CUSTOM_ITEMS = 5 // same as server/controllers/items.js
 import { effectChips, itemEmoji } from '../constants'
 import Modal, { ConfirmModal } from '../components/Modal'
 import Spinner from '../components/Spinner'
@@ -18,7 +20,7 @@ function validate(form) {
 }
 
 export default function Cafe() {
-  const { pet, setPet, notify } = useApp()
+  const { user, pet, setPet, notify } = useApp()
   const [menu, setMenu] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const [editing, setEditing] = useState(null) // null, 'new', or an item
@@ -110,11 +112,25 @@ export default function Cafe() {
 
   const numberField = (field) => (e) => setForm({ ...form, [field]: Number(e.target.value) })
 
+  // Each player can add up to 5 items (the server checks this too)
+  const myItemCount = (menu ?? []).filter((item) => item.created_by === pet.owner.id).length
+
   return (
     <>
       <div className="title-row">
         <h1 className="page-title">Café</h1>
-        <button className="btn btn-primary" disabled={editing !== null} onClick={() => openEditor('new')}>+ Create a menu item</button>
+        {user?.is_guest ? (
+          <span className="small muted">💾 Save progress to create your own menu items</span>
+        ) : (
+          <button
+            className="btn btn-primary"
+            disabled={editing !== null || myItemCount >= MAX_CUSTOM_ITEMS}
+            title={myItemCount >= MAX_CUSTOM_ITEMS ? `You can have up to ${MAX_CUSTOM_ITEMS} menu items. Delete one to add another.` : undefined}
+            onClick={() => openEditor('new')}
+          >
+            + Create a menu item ({myItemCount}/{MAX_CUSTOM_ITEMS})
+          </button>
+        )}
       </div>
       <p className="muted">Food you buy goes into the fridge. Click the fridge in {pet.name}&rsquo;s house to eat it. Energy {pet.energy} · Hunger {pet.hunger} · Happiness {pet.happiness}</p>
 
