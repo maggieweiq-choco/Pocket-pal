@@ -165,6 +165,24 @@ export async function petWeather(req, res) {
   res.json(await ownerWeather(pool, parseId(req.params.id)))
 }
 
+// PUT /api/pets/:id/location — the browser's location (after the owner allows it).
+// Stored rounded to 2 decimals (about 1 km): enough for weather, not an exact address.
+export async function setLocation(req, res) {
+  const id = parseId(req.params.id)
+  const latitude = Number(req.body?.latitude)
+  const longitude = Number(req.body?.longitude)
+  if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180) {
+    throw new HttpError(400, 'Invalid location')
+  }
+  const city = typeof req.body?.city === 'string' ? req.body.city.trim().slice(0, 60) || null : null
+  await pool.query(
+    `UPDATE users SET latitude = $2, longitude = $3, city = $4
+     WHERE id = (SELECT user_id FROM pets WHERE id = $1)`,
+    [id, Math.round(latitude * 100) / 100, Math.round(longitude * 100) / 100, city]
+  )
+  res.json(await ownerWeather(pool, id))
+}
+
 // GET /api/pets/:id/inventory
 export async function getInventory(req, res) {
   const { rows } = await pool.query(

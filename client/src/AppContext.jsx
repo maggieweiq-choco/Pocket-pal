@@ -18,6 +18,9 @@ export function AppProvider({ children }) {
   const [petId, setPetIdState] = useState(readStoredPetId)
   const [pet, setPet] = useState(null)
   const [toasts, setToasts] = useState([])
+  // Today's weather where the owner is: { type, temperature, city, fallback } or null while loading
+  const [weather, setWeather] = useState(null)
+  const [locating, setLocating] = useState(false)
   const nextToastId = useRef(0)
 
   const setPetId = useCallback((id) => {
@@ -79,16 +82,61 @@ export function AppProvider({ children }) {
     window.location.href = '/'
   }, [setPetId])
 
+  // Asks the browser for the user's location (the browser shows its "allow location?" prompt the
+  // first time and remembers the answer), saves it for the pet's weather, and loads the weather.
+  // If the user says no (or the browser can't tell), the weather uses the city from adopting.
+  const shareLocation = useCallback((id = petIdRef.current) => {
+    if (!id) return
+    const fallback = () => api.get(`/pets/${id}/weather`).then(setWeather).catch(() => {})
+    if (!navigator.geolocation) return fallback()
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords: { latitude, longitude } }) => {
+        try {
+          setWeather(await api.put(`/pets/${id}/location`, { latitude, longitude, city: await cityName(latitude, longitude) }))
+        } catch {
+          await fallback()
+        } finally {
+          setLocating(false)
+        }
+      },
+      () => { setLocating(false); fallback() },
+      { maximumAge: 30 * 60 * 1000, timeout: 10_000 }
+    )
+  }, [])
+
+  // Each time you come in as a pet owner: update the location and the weather
+  const ownsPet = Boolean(user?.pet_id && user.pet_id === petId)
+  useEffect(() => {
+    setWeather(null)
+    if (ownsPet) shareLocation(petId)
+  }, [ownsPet, petId, shareLocation])
+
   // Load the saved pet's coins for the navbar on first visit
   useEffect(() => {
     if (petId && !pet) refreshPet(petId).catch(() => setPetId(null))
   }, [petId, pet, refreshPet, setPetId])
 
   return (
-    <AppContext.Provider value={{ user, loadUser, logout, petId, setPetId, pet, setPet, refreshPet, notify, toasts }}>
+    <AppContext.Provider value={{ user, loadUser, logout, petId, setPetId, pet, setPet, refreshPet, notify, toasts, weather, locating, shareLocation }}>
       {children}
     </AppContext.Provider>
   )
 }
 
 export const useApp = () => useContext(AppContext)
+
+// A readable place name for coordinates (BigDataCloud's free, keyless lookup made for browsers).
+// Only used as the label next to the weather; null if it doesn't answer.
+async function cityName(latitude, longitude) {
+  try {
+    const response = await fetch(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
+      { signal: AbortSignal.timeout(5000) }
+    )
+    const place = await response.json()
+    return place.city || place.locality || place.principalSubdivision || null
+  } catch {
+    return null
+  }
+}

@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import NavBar from './components/NavBar'
 import Toasts from './components/Toasts'
 import Welcome from './pages/Welcome'
@@ -12,10 +12,12 @@ import Gallery from './pages/Gallery'
 import ResetPassword from './pages/ResetPassword'
 
 export default function App() {
+  // The pet's home (with the game) uses a wider page than the others
+  const wide = /^\/pets\/\d+\/?$/.test(useLocation().pathname)
   return (
     <>
       <NavBar />
-      <main className="page">
+      <main className={wide ? 'page page-wide' : 'page'}>
         <Routes>
           <Route path="/" element={<Welcome />} />
           <Route path="/adopt" element={<Welcome />} />

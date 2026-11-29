@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
-import { useWorld } from '../hooks'
-import { EDIBLE_CATEGORIES, MOODS, WEATHER, effectChips, itemEmoji, weatherEffect, wornItems } from '../constants'
+import { EDIBLE_CATEGORIES, MOODS, effectChips, itemEmoji, wornItems } from '../constants'
 import GameFrame, { sendToGame } from '../components/GameFrame'
 import PalLayers from '../components/PalLayers'
 import StatBar from '../components/StatBar'
@@ -12,9 +11,7 @@ import Modal, { ConfirmModal } from '../components/Modal'
 export default function PetHome() {
   const { pet, setPet, setPetId, loadUser, notify } = useApp()
   const navigate = useNavigate()
-  const { weather, activities } = useWorld(pet.id)
   const [playlist, setPlaylist] = useState(null)
-  const [playing, setPlaying] = useState(false)
   const [modal, setModal] = useState(null)
   const [personalities, setPersonalities] = useState([])
   const [fridge, setFridge] = useState([])
@@ -119,93 +116,64 @@ export default function PetHome() {
     }
   }
 
-  const effects = weather
-    ? activities.map((a) => ({ name: a.name, ...weatherEffect(a, weather.type) }))
-        .filter((e) => e.text !== 'Any weather' && e.text !== 'Normal today')
-    : []
   const mood = MOODS[pet.mood]
 
   return (
     <>
-      <section className="home-hud">
-        <div className="hud-pet">
-          <span className="hud-avatar"><PalLayers sheetUrl={pet.sheet_url} items={wornItems(pet)} /></span>
-          <div>
-            <h1 className="hud-name">{pet.name}</h1>
-            <p className="hud-meta">
-              {pet.species} · Lv {pet.level} · 🪙 {pet.coins}
-              <span className={`mood-pill mood-pill-${pet.mood}`}>{mood.emoji} {mood.label}</span>
-            </p>
-          </div>
-          <div className="hud-actions">
-            <button className="btn btn-small" disabled={modal !== null || busy} onClick={openEdit}>Edit</button>
-            <button className="btn btn-small" disabled={modal !== null || busy} onClick={() => setModal('release')}>Release</button>
-          </div>
-        </div>
-        <div className="hud-stats">
-          <StatBar label="🍙 Hunger" value={pet.hunger} />
-          <StatBar label="⚡ Energy" value={pet.energy} />
-          <StatBar label="💖 Happiness" value={pet.happiness} />
-          <StatBar label="🫧 Hygiene" value={pet.hygiene ?? 0} />
-        </div>
-        <StatBar label="⭐ XP" value={pet.xp} max={pet.xp_per_level} kind="xp" />
-      </section>
+      <div className="home-layout">
+        {/* The room gets most of the screen; everything else sits in the side panel */}
+        <GameFrame petId={pet.id} frameRef={gameRef} onPet={setPet} onOpen={openFromGame} />
 
-      <GameFrame petId={pet.id} frameRef={gameRef} onPet={setPet} onOpen={openFromGame} />
+        <aside className="home-side">
+          <section className="home-hud">
+            <div className="hud-pet">
+              <span className="hud-avatar"><PalLayers sheetUrl={pet.sheet_url} items={wornItems(pet)} /></span>
+              <div>
+                <h1 className="hud-name">{pet.name}</h1>
+                <p className="hud-meta">
+                  {pet.species} · Lv {pet.level}
+                  <span className={`mood-pill mood-pill-${pet.mood}`}>{mood.emoji} {mood.label}</span>
+                </p>
+              </div>
+            </div>
+            <div className="hud-stats">
+              <StatBar label="🍙 Hunger" value={pet.hunger} />
+              <StatBar label="⚡ Energy" value={pet.energy} />
+              <StatBar label="💖 Happy" value={pet.happiness} />
+              <StatBar label="🫧 Hygiene" value={pet.hygiene ?? 0} />
+              <StatBar label="⭐ XP" value={pet.xp} max={pet.xp_per_level} kind="xp" />
+            </div>
+            <div className="hud-actions">
+              <button className="btn btn-small" disabled={modal !== null || busy} onClick={openEdit}>Edit</button>
+              <button className="btn btn-small" disabled={modal !== null || busy} onClick={() => setModal('release')}>Release</button>
+            </div>
+          </section>
 
-      <div className="home-row">
-        <section className="card card-compact">
-          <div className="card-header">
-            <h3>{WEATHER[weather?.type]?.emoji ?? '⛅'} Weather{pet.owner.city && ` · ${pet.owner.city}`}</h3>
-            <span className="source">Open-Meteo</span>
-          </div>
-          {weather ? (
-            <>
-              <p className="weather-line">
-                <strong>{WEATHER[weather.type]?.label}</strong>
-                {weather.temperature != null && ` · ${weather.temperature}°C`}
-              </p>
-              {weather.fallback && <p className="small muted">No city set, so it&rsquo;s always sunny here.</p>}
-              {effects.map((e) => <p key={e.name} className="small">{e.name}: {e.text}</p>)}
-              {!effects.length && <p className="small muted">A normal day. Every activity is open.</p>}
-            </>
-          ) : (
-            <p className="muted">Checking the sky…</p>
-          )}
-        </section>
-
-        <section className="card card-compact">
-          <div className="card-header">
-            <h3>🎵 Mood Music</h3>
-            <span className="source">Spotify</span>
-          </div>
-          {playlist ? (
-            <>
-              <p className="small">{mood.label} → <strong>&ldquo;{playlist.playlist_name}&rdquo;</strong></p>
-              <div className="button-row">
-                <button className="btn btn-small btn-primary" onClick={() => setPlaying(!playing)}>
-                  {playing ? 'Hide player' : 'Play'}
-                </button>
-                <button className="btn btn-small" disabled={listening} onClick={listenTogether}>
+          <section className="card card-compact music-card">
+            <div className="card-header">
+              <h3>🎵 Mood Music</h3>
+              <span className="source">Spotify</span>
+            </div>
+            {playlist ? (
+              <>
+                <p className="small">{mood.label} → <strong>&ldquo;{playlist.playlist_name}&rdquo;</strong></p>
+                <iframe
+                  className="spotify"
+                  title={playlist.playlist_name}
+                  src={`https://open.spotify.com/embed/playlist/${playlist.spotify_playlist_id}`}
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  loading="lazy"
+                />
+                <button className="btn btn-small music-together" disabled={listening} onClick={listenTogether}>
                   {listening ? 'Listening…' : 'Listen together +5 💖'}
                 </button>
-              </div>
-            </>
-          ) : (
-            <p className="muted">No playlist for this mood yet.</p>
-          )}
-        </section>
+              </>
+            ) : (
+              <p className="muted">No playlist for this mood yet.</p>
+            )}
+          </section>
+        </aside>
       </div>
-
-      {playing && playlist && (
-        <iframe
-          className="spotify"
-          title={playlist.playlist_name}
-          src={`https://open.spotify.com/embed/playlist/${playlist.spotify_playlist_id}`}
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          loading="lazy"
-        />
-      )}
 
       {modal === 'edit' && (
         <Modal title={`Edit ${pet.name}`} onClose={() => setModal(null)}>

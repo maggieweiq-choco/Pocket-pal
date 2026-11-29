@@ -1,25 +1,22 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { useApp } from './AppContext'
 
-// Today's real weather at the owner's city plus the activity list it affects
-export function useWorld(petId) {
-  const [weather, setWeather] = useState(null)
+// Today's real weather where the owner is (kept in AppContext, shown in the navbar)
+// plus the activity list it affects
+export function useWorld() {
+  const { weather } = useApp()
   const [activities, setActivities] = useState([])
 
   useEffect(() => {
-    if (!petId) return
     let cancelled = false
-    Promise.all([api.get(`/pets/${petId}/weather`), api.get('/activities')])
-      .then(([weatherData, activityData]) => {
-        if (cancelled) return
-        setWeather(weatherData)
-        setActivities(activityData)
-      })
+    api.get('/activities')
+      .then((data) => { if (!cancelled) setActivities(data) })
       .catch(() => {})
     return () => {
       cancelled = true
     }
-  }, [petId])
+  }, [])
 
   return { weather, activities }
 }

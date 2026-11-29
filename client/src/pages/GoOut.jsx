@@ -21,7 +21,7 @@ function rewardText(activity) {
 
 export default function GoOut() {
   const { pet, setPet, notify } = useApp()
-  const { weather, activities } = useWorld(pet.id)
+  const { weather, activities } = useWorld()
   const [busySlug, setBusySlug] = useState(null)
   const [result, setResult] = useState(null)
 

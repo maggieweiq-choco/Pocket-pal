@@ -13,6 +13,7 @@ router.patch('/:id', requireOwner, pets.updatePet)
 router.delete('/:id', requireOwner, pets.releasePet)
 
 router.get('/:id/weather', pets.petWeather)
+router.put('/:id/location', requireOwner, pets.setLocation)
 router.get('/:id/inventory', pets.getInventory)
 
 // Only the owner can take care of a pet

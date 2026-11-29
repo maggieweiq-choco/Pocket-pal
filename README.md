@@ -49,7 +49,7 @@ Home is a 2.5D pixel-art house made in Phaser, with four rooms connected by real
 Your pet doesn't just stand still. If you stop clicking, it finds small chores around the house on its own, and when one of its stats runs low, an icon appears over its head so you know what it needs.
 
 ### Go out, with real weather
-Send your pet to farm, fish, or work a part-time job. Each trip costs energy and earns coins, crops, or XP. The app reads your local weather from Open-Meteo: rain makes crops grow faster, sunny days give a fishing bonus, and storms keep everyone home.
+Send your pet to farm, fish, or work a part-time job. Each trip costs energy and earns coins, crops, or XP. With your permission, the browser shares your location (rounded to about 1 km) and the app reads the local weather from Open-Meteo, shown right in the top bar: rain makes crops grow faster, sunny days give a fishing bonus, and storms keep everyone home.
 
 ![Go out with real weather](<go out with real weather.gif>)
 

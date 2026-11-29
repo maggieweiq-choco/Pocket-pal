@@ -3,9 +3,10 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
 import { ConfirmModal } from './Modal'
+import { WEATHER } from '../constants'
 
 export default function NavBar() {
-  const { user, loadUser, logout, petId, setPetId, pet, notify } = useApp()
+  const { user, loadUser, logout, petId, setPetId, pet, notify, weather, locating, shareLocation } = useApp()
   const navigate = useNavigate()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -47,6 +48,23 @@ export default function NavBar() {
         <NavLink to="/pets" end>Gallery</NavLink>
       </nav>
       <div className="nav-right">
+        {user?.pet_id && user.pet_id === petId && (
+          locating && !weather ? (
+            <span className="weather-chip muted">📍 Finding you…</span>
+          ) : weather?.fallback ? (
+            // No location yet (the browser said no, or none was shared): offer to try again
+            <button className="weather-chip weather-chip-ask" onClick={() => shareLocation()}>📍 Show my weather</button>
+          ) : weather ? (
+            <NavLink
+              className="weather-chip"
+              to={`/pets/${petId}/explore`}
+              title="Real weather where you are. It changes what your pet can do when it goes out."
+            >
+              {WEATHER[weather.type]?.emoji} {weather.temperature != null && `${weather.temperature}°C`}
+              <span className="weather-city">{weather.city || 'Your location'}</span>
+            </NavLink>
+          ) : null
+        )}
         {pet && <span className="coin-pill">🪙 {pet.coins} coins</span>}
         {/* Wipes everyone's data, so it only shows in local development (the server blocks it in production too) */}
         {user && import.meta.env.DEV && <button className="btn btn-small" disabled={confirming || busy || loggingOut} onClick={() => setConfirming(true)}>Reset Data</button>}
