@@ -21,6 +21,37 @@ export default function PetHome() {
   const [listening, setListening] = useState(false)
   const gameRef = useRef(null)
 
+  // Side dock: `peeked` follows the mouse, `pinned` is set by clicking a tab
+  const [peeked, setPeeked] = useState(null)
+  const [pinned, setPinned] = useState(null)
+  const closeTimer = useRef(null)
+  const shown = pinned ?? peeked
+  const cancelClose = () => clearTimeout(closeTimer.current)
+  const closeSoon = () => {
+    cancelClose()
+    closeTimer.current = setTimeout(() => setPeeked(null), 300)
+  }
+  const peek = (panel) => { cancelClose(); setPeeked(panel) }
+  const pin = (panel) => setPinned((current) => (current === panel ? null : panel))
+
+  // A pinned panel closes with Escape or a click anywhere outside the dock
+  useEffect(() => {
+    if (!pinned) return
+    const onKey = (e) => e.key === 'Escape' && setPinned(null)
+    const onDown = (e) => { if (!e.target.closest?.('.dock, .modal-backdrop, .modal')) setPinned(null) }
+    // Clicks inside the game frame don't reach this page; the page only sees focus move into it
+    const onBlur = () => setTimeout(() => { if (document.activeElement === gameRef.current) setPinned(null) })
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('mousedown', onDown)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('mousedown', onDown)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [pinned])
+  useEffect(() => () => clearTimeout(closeTimer.current), [])
+
   useEffect(() => {
     api.get(`/playlists/${pet.mood}`).then(setPlaylist).catch(() => setPlaylist(null))
   }, [pet.mood])
@@ -124,8 +155,33 @@ export default function PetHome() {
         {/* The room gets most of the screen; everything else sits in the side panel */}
         <GameFrame petId={pet.id} frameRef={gameRef} onPet={setPet} onOpen={openFromGame} />
 
-        <aside className="home-side">
-          <section className="home-hud">
+        {/* Side dock: two tabs on the right edge. Hover to peek, click to keep a panel open.
+            Both panels stay mounted, so the Spotify player keeps playing while hidden. */}
+        <aside className="dock" onMouseLeave={closeSoon} onMouseEnter={cancelClose}>
+          <div className="dock-tabs">
+            <button
+              className={`dock-tab ${shown === 'pet' ? 'active' : ''}`}
+              aria-expanded={shown === 'pet'}
+              aria-label={`${pet.name}'s stats`}
+              title={`${pet.name}'s stats`}
+              onMouseEnter={() => peek('pet')}
+              onClick={() => pin('pet')}
+            >
+              🐾<span className="dock-badge">{mood.emoji}</span>
+            </button>
+            <button
+              className={`dock-tab ${shown === 'music' ? 'active' : ''}`}
+              aria-expanded={shown === 'music'}
+              aria-label="Mood music"
+              title="Mood music"
+              onMouseEnter={() => peek('music')}
+              onClick={() => pin('music')}
+            >
+              🎵
+            </button>
+          </div>
+
+          <section className={`dock-panel home-hud ${shown === 'pet' ? 'open' : ''}`} onMouseEnter={cancelClose}>
             <div className="hud-pet">
               <span className="hud-avatar"><PalLayers sheetUrl={pet.sheet_url} items={wornItems(pet)} /></span>
               <div>
@@ -149,7 +205,7 @@ export default function PetHome() {
             </div>
           </section>
 
-          <section className="card card-compact music-card">
+          <section className={`dock-panel card card-compact music-card ${shown === 'music' ? 'open' : ''}`} onMouseEnter={cancelClose}>
             <div className="card-header">
               <h3>🎵 Mood Music</h3>
               <span className="source">Spotify</span>
